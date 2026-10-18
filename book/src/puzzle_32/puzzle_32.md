@@ -130,7 +130,7 @@ optimization, and evidence-based performance improvement.
 - NVIDIA GPU with CUDA toolkit
 - Nsight Compute profiling tools
 - The dependencies such as profiling are managed by `pixi`
-- [Compatible GPU architecture](https://max.modular.com/gpu/hardware-compatibility/)
+- [Compatible GPU architecture](https://max.modular.com/packages/#gpu-compatibility)
 
 ## The optimization impact
 

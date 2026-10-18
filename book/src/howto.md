@@ -27,12 +27,12 @@ and solution verification procedures.
 ### System requirements
 
 Make sure your system meets our
-[system requirements](https://max.modular.com/system-requirements/).
+[system requirements](https://max.modular.com/packages/#system-requirements).
 
 ### Compatible GPU
 
 You'll need a
-[compatible GPU](https://max.modular.com/gpu/hardware-compatibility/) to run
+[compatible GPU](https://max.modular.com/packages/#gpu-compatibility) to run
 the puzzles. After setup, you can verify your GPU compatibility using the
 `gpu-specs` command (see
 [Setting up your environment](#setting-up-your-environment)).
@@ -354,9 +354,9 @@ Nor does the check reach every puzzle. Puzzles 17 to 20 keep their kernels
 behind a Python driver and allocate through the MAX graph rather than a
 device context, so they have no guarded buffer, and neither do puzzles 9, 10
 and 30 to 32, which drive external tools instead of asking you to write a
-kernel. Those puzzles never print the message above, whatever your kernel
-does. Puzzles 21 and 22 are also driven from Python, but they allocate a
-guarded output buffer, so the check covers them.
+kernel. Puzzles 21 and 22 are also driven from Python, but they allocate a
+guarded output buffer, so the check covers them. Those puzzles never print the message above, whatever your kernel
+does.
 
 ### Essential commands
 

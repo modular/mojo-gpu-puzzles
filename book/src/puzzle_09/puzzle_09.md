@@ -84,9 +84,9 @@ debugging concepts to advanced parallel coordination failures:
 
 **Memory crash investigation** - Debug a GPU program that crashes
 
-- Investigate crashes from bad memory addresses
+- Investigate `CUDA_ERROR_ILLEGAL_ADDRESS` crashes
 - Learn systematic pointer inspection techniques
-- Learn to spot invalid pointer arguments
+- Learn null pointer detection and validation
 - Practice professional crash analysis workflow
 - Understand GPU memory access failures
 
