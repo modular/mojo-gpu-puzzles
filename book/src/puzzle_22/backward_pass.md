@@ -15,10 +15,10 @@ The mathematical operations we're implementing are:
 1. LayerNorm backward (details of derivation in
    [Detailed derivation of LayerNorm backward pass](#detailed-derivation-of-layernorm-backward-pass)):
 \\[\Large \frac{\partial L}{\partial x_i} = \frac{1}{\sqrt{\sigma^2 + \epsilon}}
-\left( g_i - \frac{1}{H} \sum_{j=1}^{H} g_j - \hat{x}_i \frac{1}{H}
-\sum_{j=1}^{H} g_j \hat{x}_j \right) \\]
+\left( g_i - \frac{1}{H} \sum_{j=1}^{H} g_j - \hat{x}\_i \frac{1}{H}
+\sum_{j=1}^{H} g_j \hat{x}\_j \right) \\]
    where \\(g_j = \frac{\partial L}{\partial y_{norm,j}} \odot \gamma_j\\) is
-   the gradient with respect to the normalized value \\(\hat{x}_j\\).
+   the gradient with respect to the normalized value \\(\hat{x}\_j\\).
 
 2. Linear backward:
 \\[\Large \frac{\partial L}{\partial W} = \frac{\partial L}{\partial y}x^T \\]
@@ -253,14 +253,14 @@ The fused backward implementation combines operations efficiently:
      - Input gradient, with \\(g_j = \frac{\partial L}{\partial y_{norm,j}}
        \odot \gamma_j\\): \\[\Large \frac{\partial L}{\partial x_i} =
        \frac{1}{\sqrt{\sigma^2 + \epsilon}} \left( g_i - \frac{1}{H}
-       \sum_{j=1}^{H} g_j - \hat{x}_i \frac{1}{H} \sum_{j=1}^{H} g_j \hat{x}_j
+       \sum_{j=1}^{H} g_j - \hat{x}\_i \frac{1}{H} \sum_{j=1}^{H} g_j \hat{x}\_j
        \right) \\]
      - Scale gradient. \\(\gamma\\) has one entry per hidden unit, so the sum
        runs over batch and sequence positions, not over \\(H\\)—that
        cross-block sum is what the atomic adds perform: \\[\Large
        \frac{\partial L}{\partial
        \gamma_h} = \sum_{b,s} \frac{\partial L}{\partial y_{norm,b,s,h}}
-       \hat{x}_{b,s,h} \\]
+       \hat{x}\_{b,s,h} \\]
      - Shift gradient, accumulated the same way: \\[\Large \frac{\partial
        L}{\partial \beta_h} = \sum_{b,s} \frac{\partial L}{\partial
        y_{norm,b,s,h}} \\]
@@ -392,27 +392,26 @@ To compute \\(\frac{\partial L}{\partial x}\\), we apply the chain rule:
 Both \\(\mu\\) and \\(\sigma^2\\) depend on every element of the row, so
 \\(x_i\\) reaches the loss along three paths. Writing \\(g_j = \frac{\partial
 L}{\partial y_{norm,j}} \odot \gamma_j\\) for the gradient with respect to
-\\(\hat{x}_j\\), those paths contribute:
+\\(\hat{x}\_j\\), those paths contribute:
 
 - Direct effect through the numerator: \\(\frac{g_i}{\sqrt{\sigma^2 +
   \epsilon}}\\)
 - Indirect effect through the mean: \\(-\frac{1}{H\sqrt{\sigma^2 + \epsilon}}
   \sum_{j=1}^{H} g_j\\)
-- Indirect effect through the variance: \\(-\frac{\hat{x}_i}{H\sqrt{\sigma^2 +
-  \epsilon}} \sum_{j=1}^{H} g_j \hat{x}_j\\)
+- Indirect effect through the variance: \\(-\frac{\hat{x}\_i}{H\sqrt{\sigma^2 +
+  \epsilon}} \sum_{j=1}^{H} g_j \hat{x}\_j\\)
 
 ### Combining terms
 
 The mean and variance paths each carry a whole-row sum, so the gradient is not
 element-wise: the kernel first accumulates the two reductions
-\\(\sum_{j=1}^{H} g_j\\) and \\(\sum_{j=1}^{H} g_j \hat{x}_j\\) over the hidden
+\\(\sum_{j=1}^{H} g_j\\) and \\(\sum_{j=1}^{H} g_j \hat{x}\_j\\) over the hidden
 dimension, then writes every \\(\frac{\partial L}{\partial x_i}\\) using them.
 
 ### Final gradient expression
 
 Combining all terms: \\[\Large \frac{\partial L}{\partial x_i} =
-\frac{1}{\sqrt{\sigma^2 + \epsilon}} \left( g_i - \frac{1}{H} \sum_{j=1}^{H} g_j
-- \hat{x}_i \frac{1}{H} \sum_{j=1}^{H} g_j \hat{x}_j \right)\\]
+\frac{1}{\sqrt{\sigma^2 + \epsilon}} \left( g_i - \frac{1}{H} \sum_{j=1}^{H} g_j - \hat{x}\_i \frac{1}{H} \sum_{j=1}^{H} g_j \hat{x}\_j \right)\\]
 
 ### Key insights
 
