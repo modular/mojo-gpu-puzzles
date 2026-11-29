@@ -45,10 +45,10 @@ def conv_1d_simple[
 ) where (Engine.element_size == 1):
     var global_i = block_dim.x * block_idx.x + thread_idx.x
     var local_i = thread_idx.x
-    var shared_a = stack_allocation[dtype=dtype, address_space=.SHARED](
+    var shared_a = stack_allocation[dtype=dtype, address_space=.shared](
         row_major[SIZE]()
     )
-    var shared_b = stack_allocation[dtype=dtype, address_space=.SHARED](
+    var shared_b = stack_allocation[dtype=dtype, address_space=.shared](
         row_major[CONV]()
     )
     if global_i < SIZE:
@@ -100,10 +100,10 @@ def conv_1d_block_boundary[
     var global_i = block_dim.x * block_idx.x + thread_idx.x
     var local_i = thread_idx.x
     # first: need to account for padding
-    var shared_a = stack_allocation[dtype=dtype, address_space=.SHARED](
+    var shared_a = stack_allocation[dtype=dtype, address_space=.shared](
         row_major[TPB + CONV_2 - 1]()
     )
-    var shared_b = stack_allocation[dtype=dtype, address_space=.SHARED](
+    var shared_b = stack_allocation[dtype=dtype, address_space=.shared](
         row_major[CONV_2]()
     )
     if global_i < SIZE_2:

@@ -44,10 +44,10 @@ def softmax_gpu_kernel[
     comptime assert (
         dtype.is_floating_point()
     ), "dtype must be a floating-point type"
-    var shared_max = stack_allocation[dtype=dtype, address_space=.SHARED](
+    var shared_max = stack_allocation[dtype=dtype, address_space=.shared](
         row_major[BLOCK_DIM_X]()
     )
-    var shared_sum = stack_allocation[dtype=dtype, address_space=.SHARED](
+    var shared_sum = stack_allocation[dtype=dtype, address_space=.shared](
         row_major[BLOCK_DIM_X]()
     )
     var global_i = thread_idx.x

@@ -367,7 +367,7 @@ def collaborative_filter[
 ) where (Engine.element_size == 1):
     var thread_id = thread_idx.x
     var shared_workspace = stack_allocation[
-        dtype=dtype, address_space=AddressSpace.SHARED
+        dtype=dtype, address_space=AddressSpace.shared
     ](row_major[SIZE - 1]())
 
     # Phase 1: Initialize shared workspace (all threads participate)

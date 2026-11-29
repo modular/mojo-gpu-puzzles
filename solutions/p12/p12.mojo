@@ -41,7 +41,7 @@ def dot_product[
     size_dev: Int32,
 ) where (Engine.element_size == 1):
     var size = Int(size_dev)
-    var shared = stack_allocation[dtype=dtype, address_space=.SHARED](
+    var shared = stack_allocation[dtype=dtype, address_space=.shared](
         row_major[TPB]()
     )
     var global_i = block_dim.x * block_idx.x + thread_idx.x

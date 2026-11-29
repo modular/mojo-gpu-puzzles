@@ -428,7 +428,7 @@ var constant = shared[0]  # All threads read same address - hardware optimized
 ```mojo
 # Pad the row stride so column-wise access walks all 32 banks
 var shared = stack_allocation[
-    dtype=dtype, address_space=AddressSpace.SHARED
+    dtype=dtype, address_space=AddressSpace.shared
 ](row_major[TPB, TPB + 1]())
 ```
 

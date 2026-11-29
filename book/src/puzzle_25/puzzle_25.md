@@ -73,7 +73,7 @@ Learn the core communication primitives from `max.gpu.primitives.warp`:
 ```mojo
 # Complex neighbor access pattern (traditional approach):
 var shared = stack_allocation[
-    dtype=dtype, address_space=AddressSpace.SHARED
+    dtype=dtype, address_space=AddressSpace.shared
 ](row_major[WARP_SIZE]())
 shared[local_i] = input[global_i]
 barrier()

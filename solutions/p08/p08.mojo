@@ -41,9 +41,9 @@ def add_10_shared_tile_tensor[
 ) where (Engine.element_size == 1):
     var size = Int(size_dev)
     # Allocate shared memory. Unlike most kernel variables, which are private to
-    # each thread, shared memory (`AddressSpace.SHARED`) is scoped per-block.
+    # each thread, shared memory (`AddressSpace.shared`) is scoped per-block.
     # So, each thread in a block can use the same "scratchpad" to store data.
-    var shared = stack_allocation[dtype=dtype, address_space=.SHARED](
+    var shared = stack_allocation[dtype=dtype, address_space=.shared](
         row_major[TPB]()
     )
 

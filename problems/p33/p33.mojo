@@ -61,10 +61,10 @@ def matmul_idiomatic_tiled[
 
     # Get the tile of the output matrix that this thread block is responsible for
     var out_tile = output.tile[TILE_SIZE, TILE_SIZE](block_idx.y, block_idx.x)
-    var a_shared = stack_allocation[dtype, .SHARED](
+    var a_shared = stack_allocation[dtype, .shared](
         row_major[TILE_SIZE, TILE_SIZE]()
     )
-    var b_shared = stack_allocation[dtype, .SHARED](
+    var b_shared = stack_allocation[dtype, .shared](
         row_major[TILE_SIZE, TILE_SIZE]()
     )
 
@@ -166,11 +166,11 @@ def tensor_core_matrix_multiplication[
     var mma_op = TensorCore[dtype, dtype, coord[MMA_M, MMA_N, MMA_K]]()
 
     # Shared SRAM tiles (no padding to stay under shared memory limit)
-    var A_sram_tile = stack_allocation[dtype, .SHARED](row_major[BM, BK]())
-    var B_sram_tile = stack_allocation[dtype, .SHARED](row_major[BK, BN]())
+    var A_sram_tile = stack_allocation[dtype, .shared](row_major[BM, BK]())
+    var B_sram_tile = stack_allocation[dtype, .shared](row_major[BK, BN]())
 
     # One per-warp accumulator tile of shape [WM, WN]
-    var C_warp_accum = stack_allocation[dtype, .LOCAL](row_major[WM, WN]())
+    var C_warp_accum = stack_allocation[dtype, .local](row_major[WM, WN]())
 
     # Zero initialize accumulator (only for active warps)
     if warp_is_active:

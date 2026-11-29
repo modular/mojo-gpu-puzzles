@@ -84,7 +84,7 @@ def collaborative_filter[
     var thread_id = thread_idx.x
 
     # Shared memory workspace for collaborative processing
-    var shared_workspace = stack_allocation[dtype=dtype, address_space=.SHARED](
+    var shared_workspace = stack_allocation[dtype=dtype, address_space=.shared](
         row_major[SIZE - 1]()
     )
 

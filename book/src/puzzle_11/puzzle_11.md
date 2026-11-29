@@ -43,7 +43,7 @@ maintaining efficient window-based operations.
 Notes:
 
 - **TileTensor allocation**: Use
-  `stack_allocation[dtype=dtype, address_space=AddressSpace.SHARED](row_major[TPB]())`
+  `stack_allocation[dtype=dtype, address_space=AddressSpace.shared](row_major[TPB]())`
 - **Window access**: Natural indexing for 3-element windows
 - **Edge handling**: Special cases for first two positions
 - **Memory pattern**: One shared memory load per thread
@@ -136,7 +136,7 @@ steps:
    - TileTensor creates block-local storage with address_space:
 
      ```txt
-     shared = stack_allocation[dtype=dtype, address_space=AddressSpace.SHARED](row_major[TPB]())
+     shared = stack_allocation[dtype=dtype, address_space=AddressSpace.shared](row_major[TPB]())
      ```
 
    - Each thread loads one element:

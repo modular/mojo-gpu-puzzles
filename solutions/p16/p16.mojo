@@ -72,10 +72,10 @@ def single_block_matmul[
     var local_row = thread_idx.y
     var local_col = thread_idx.x
 
-    var a_shared = stack_allocation[dtype=dtype, address_space=.SHARED](
+    var a_shared = stack_allocation[dtype=dtype, address_space=.shared](
         row_major[TPB, TPB]()
     )
-    var b_shared = stack_allocation[dtype=dtype, address_space=.SHARED](
+    var b_shared = stack_allocation[dtype=dtype, address_space=.shared](
         row_major[TPB, TPB]()
     )
 
@@ -124,10 +124,10 @@ def matmul_tiled[
     var tiled_row = block_idx.y * TPB + local_row
     var tiled_col = block_idx.x * TPB + local_col
 
-    var a_shared = stack_allocation[dtype=dtype, address_space=.SHARED](
+    var a_shared = stack_allocation[dtype=dtype, address_space=.shared](
         row_major[TPB, TPB]()
     )
-    var b_shared = stack_allocation[dtype=dtype, address_space=.SHARED](
+    var b_shared = stack_allocation[dtype=dtype, address_space=.shared](
         row_major[TPB, TPB]()
     )
 
@@ -192,10 +192,10 @@ def matmul_idiomatic_tiled[
 
     # Get the tile of the output matrix that this thread block is responsible for
     var out_tile = output.tile[TPB, TPB](block_idx.y, block_idx.x)
-    var a_shared = stack_allocation[dtype=dtype, address_space=.SHARED](
+    var a_shared = stack_allocation[dtype=dtype, address_space=.shared](
         row_major[TPB, TPB]()
     )
-    var b_shared = stack_allocation[dtype=dtype, address_space=.SHARED](
+    var b_shared = stack_allocation[dtype=dtype, address_space=.shared](
         row_major[TPB, TPB]()
     )
 

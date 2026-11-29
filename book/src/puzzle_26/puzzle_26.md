@@ -74,7 +74,7 @@ Learn the sophisticated communication primitives from `max.gpu.primitives.warp`:
 ```mojo
 # Complex parallel reduction (traditional approach - from Puzzle 14):
 var shared = stack_allocation[
-    dtype=dtype, address_space=AddressSpace.SHARED
+    dtype=dtype, address_space=AddressSpace.shared
 ](row_major[WARP_SIZE]())
 shared[local_i] = input[global_i]
 barrier()

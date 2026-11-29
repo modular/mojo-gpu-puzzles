@@ -169,7 +169,7 @@ maintaining performance:
      ```txt
      # Clean TileTensor API with address_space
      var shared = stack_allocation[
-         dtype=dtype, address_space=AddressSpace.SHARED
+         dtype=dtype, address_space=AddressSpace.shared
      ](row_major[TPB]())
      ```
 
