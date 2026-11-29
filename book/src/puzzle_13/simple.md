@@ -47,7 +47,7 @@ Notes:
 <div class="solution-tips">
 
 1. Use
-   `stack_allocation[dtype=dtype, address_space=AddressSpace.SHARED](row_major[SIZE]())`
+   `stack_allocation[dtype=dtype, address_space=AddressSpace.shared](row_major[SIZE]())`
    for shared memory allocation
 2. Load input to `shared_a[local_i]` and filter to `shared_b[local_i]`
 3. Call `barrier()` after loading

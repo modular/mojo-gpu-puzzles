@@ -60,7 +60,7 @@ def cluster_coordination_basics[
     var my_block_rank = Int(block_rank_in_cluster())
     var block_id = block_idx.x
 
-    var shared_data = stack_allocation[dtype=dtype, address_space=.SHARED](
+    var shared_data = stack_allocation[dtype=dtype, address_space=.shared](
         row_major[tpb]()
     )
 
@@ -123,7 +123,7 @@ def cluster_collective_operations[
         my_value = input[global_i][0]
 
     # Block-level reduction using shared memory
-    var shared_mem = stack_allocation[dtype=dtype, address_space=.SHARED](
+    var shared_mem = stack_allocation[dtype=dtype, address_space=.shared](
         row_major[tpb]()
     )
     shared_mem[local_i] = my_value
@@ -173,7 +173,7 @@ def advanced_cluster_patterns[
     var my_block_rank = Int(block_rank_in_cluster())
     var block_id = block_idx.x
 
-    var shared_data = stack_allocation[dtype=dtype, address_space=.SHARED](
+    var shared_data = stack_allocation[dtype=dtype, address_space=.shared](
         row_major[tpb]()
     )
 

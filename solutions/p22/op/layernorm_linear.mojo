@@ -60,10 +60,10 @@ def matmul_idiomatic_tiled[
     comptime shared_layout = row_major[
         MATMUL_BLOCK_DIM_XY, MATMUL_BLOCK_DIM_XY
     ]()
-    var a_shared = stack_allocation[dtype=dtype, address_space=.SHARED](
+    var a_shared = stack_allocation[dtype=dtype, address_space=.shared](
         shared_layout
     )
-    var b_shared = stack_allocation[dtype=dtype, address_space=.SHARED](
+    var b_shared = stack_allocation[dtype=dtype, address_space=.shared](
         shared_layout
     )
     var acc: output.ElementType = 0
@@ -193,7 +193,7 @@ def transpose_kernel[
     comptime shared_layout = row_major[
         TRANSPOSE_BLOCK_DIM_XY, TRANSPOSE_BLOCK_DIM_XY
     ]()
-    var shared_tile = stack_allocation[dtype=dtype, address_space=.SHARED](
+    var shared_tile = stack_allocation[dtype=dtype, address_space=.shared](
         shared_layout
     )
 

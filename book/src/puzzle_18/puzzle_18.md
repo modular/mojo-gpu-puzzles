@@ -312,8 +312,8 @@ The kernel is parameterized with:
 #### Shared memory allocation
 
 ```mojo
-var shared_max = stack_allocation[dtype=dtype, address_space=AddressSpace.SHARED](row_major[BLOCK_DIM_X]())
-var shared_sum = stack_allocation[dtype=dtype, address_space=AddressSpace.SHARED](row_major[BLOCK_DIM_X]())
+var shared_max = stack_allocation[dtype=dtype, address_space=AddressSpace.shared](row_major[BLOCK_DIM_X]())
+var shared_sum = stack_allocation[dtype=dtype, address_space=AddressSpace.shared](row_major[BLOCK_DIM_X]())
 ```
 
 The kernel allocates two shared memory buffers:

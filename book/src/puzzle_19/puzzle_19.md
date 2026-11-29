@@ -186,7 +186,7 @@ orchestration that calls it.
 **Transpose Kernel Implementation Guide:**
 
 1. **Shared Memory Setup**: Use
-   `stack_allocation[dtype=dtype, address_space=AddressSpace.SHARED](row_major[TRANSPOSE_BLOCK_DIM_XY, TRANSPOSE_BLOCK_DIM_XY]())`
+   `stack_allocation[dtype=dtype, address_space=AddressSpace.shared](row_major[TRANSPOSE_BLOCK_DIM_XY, TRANSPOSE_BLOCK_DIM_XY]())`
    to create a square `TRANSPOSE_BLOCK_DIM_XY` × `TRANSPOSE_BLOCK_DIM_XY` shared
    memory tile for efficient data exchange between threads
 

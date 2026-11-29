@@ -88,7 +88,7 @@ processing completes before any block reads the final results.
 ### **Shared memory coordination**
 
 - Allocate shared memory using
-  `stack_allocation[dtype=dtype, address_space=AddressSpace.SHARED](row_major[tpb]())`
+  `stack_allocation[dtype=dtype, address_space=AddressSpace.shared](row_major[tpb]())`
   (see [shared memory basics from Puzzle 8](../puzzle_08/puzzle_08.md))
 - Process input data scaled by `block_id + 1` to create distinct scaling per
   block
@@ -191,7 +191,7 @@ var block_id = block_idx.x                               # Block index for relia
 **Shared memory allocation and data processing:**
 
 - Each block allocates its own shared memory workspace:
-  `stack_allocation[dtype=dtype, address_space=AddressSpace.SHARED](row_major[tpb]())`
+  `stack_allocation[dtype=dtype, address_space=AddressSpace.shared](row_major[tpb]())`
 - **Scaling strategy**: `data_scale = Scalar[dtype](block_id + 1)` ensures each
   block processes data differently
   - Block 0: multiplies by 1.0, Block 1: by 2.0, Block 2: by 3.0, Block 3: by

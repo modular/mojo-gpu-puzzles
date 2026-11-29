@@ -36,7 +36,7 @@ Notes:
 <div class="solution-tips">
 
 1. Use
-   `stack_allocation[dtype=dtype, address_space=AddressSpace.SHARED](row_major[TPB + CONV_2 - 1]())`
+   `stack_allocation[dtype=dtype, address_space=AddressSpace.shared](row_major[TPB + CONV_2 - 1]())`
    for shared memory
 2. Load main data: `shared_a[local_i] = rebind[Scalar[dtype]](a[global_i])`
 3. Load boundary: `if local_i < CONV_2 - 1` handle next block data
@@ -131,8 +131,8 @@ Size calculation:
 
    ```mojo
    # First: account for padding needed for convolution window
-   var shared_a = stack_allocation[dtype=dtype, address_space=AddressSpace.SHARED](row_major[TPB + CONV_2 - 1]())
-   var shared_b = stack_allocation[dtype=dtype, address_space=AddressSpace.SHARED](row_major[CONV_2]())
+   var shared_a = stack_allocation[dtype=dtype, address_space=AddressSpace.shared](row_major[TPB + CONV_2 - 1]())
+   var shared_b = stack_allocation[dtype=dtype, address_space=AddressSpace.shared](row_major[CONV_2]())
    ```
 
    This allocation pattern ensures we have enough space for both the block's

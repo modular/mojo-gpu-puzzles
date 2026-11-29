@@ -59,10 +59,10 @@ def async_copy_overlap_convolution[
     """
 
     # Shared memory buffers (like p14, but without .fill(0) to avoid race)
-    var input_shared = stack_allocation[dtype, .SHARED](
+    var input_shared = stack_allocation[dtype, .shared](
         row_major[CONV_TILE_SIZE]()
     )
-    var kernel_shared = stack_allocation[dtype, .SHARED](
+    var kernel_shared = stack_allocation[dtype, .shared](
         row_major[KERNEL_SIZE]()
     )
 

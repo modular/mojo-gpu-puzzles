@@ -43,7 +43,7 @@ def shared_memory_race[
     var row = thread_idx.y
     var col = thread_idx.x
 
-    var shared_sum = stack_allocation[dtype=dtype, address_space=.SHARED](
+    var shared_sum = stack_allocation[dtype=dtype, address_space=.shared](
         row_major[1]()
     )
 

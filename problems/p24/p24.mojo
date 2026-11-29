@@ -66,7 +66,7 @@ def traditional_dot_product_p12_style[
     """
     This is the complex approach from p12.mojo - kept for comparison.
     """
-    var shared = stack_allocation[dtype=dtype, address_space=.SHARED](
+    var shared = stack_allocation[dtype=dtype, address_space=.shared](
         row_major[WARP_SIZE]()
     )
     var global_i = block_dim.x * block_idx.x + thread_idx.x

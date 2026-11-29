@@ -55,7 +55,7 @@ efficient parallel reduction patterns.
 Notes:
 
 - **TileTensor allocation**: Use
-  `stack_allocation[dtype=dtype, address_space=AddressSpace.SHARED](row_major[TPB]())`
+  `stack_allocation[dtype=dtype, address_space=AddressSpace.shared](row_major[TPB]())`
 - **Element access**: Natural indexing with explicit bounds guards
 - **Layout handling**: Separate layouts for input and output
 - **Thread coordination**: Same synchronization patterns with `barrier()`

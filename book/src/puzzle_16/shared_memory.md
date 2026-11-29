@@ -144,8 +144,8 @@ Matrix B:                           b_shared: (similar layout)
 
    ```mojo
    # Create 2D shared memory tensors using TileTensor with address_space
-   var a_shared = stack_allocation[dtype=dtype, address_space=AddressSpace.SHARED](row_major[TPB, TPB]())
-   var b_shared = stack_allocation[dtype=dtype, address_space=AddressSpace.SHARED](row_major[TPB, TPB]())
+   var a_shared = stack_allocation[dtype=dtype, address_space=AddressSpace.shared](row_major[TPB, TPB]())
+   var b_shared = stack_allocation[dtype=dtype, address_space=AddressSpace.shared](row_major[TPB, TPB]())
    ```
 
 2. **Thread Indexing**:

@@ -59,7 +59,7 @@ Learn the core warp primitives from `max.gpu.primitives.warp`:
 # 1. Reduction through shared memory
 # Complex pattern we have seen earlier (from p12.mojo):
 var shared = stack_allocation[
-    dtype=dtype, address_space=AddressSpace.SHARED
+    dtype=dtype, address_space=AddressSpace.shared
 ](row_major[WARP_SIZE]())
 shared[local_i] = partial_product
 barrier()

@@ -60,7 +60,7 @@ def cluster_coordination_basics[
     var my_block_rank = Int(block_rank_in_cluster())
     var block_id = block_idx.x
 
-    var shared_data = stack_allocation[dtype=dtype, address_space=.SHARED](
+    var shared_data = stack_allocation[dtype=dtype, address_space=.shared](
         row_major[tpb]()
     )
 
