@@ -52,7 +52,7 @@ def scalar_kernel[
     output: TileTensor[
         mut=True, dtype, LayoutType, MutAnyOrigin, Engine=Engine
     ],
-    a: TileTensor[mut=False, dtype, LayoutType, ImmutAnyOrigin, Engine=Engine],
+    a: TileTensor[mut=False, dtype, LayoutType, ImmAnyOrigin, Engine=Engine],
     size_dev: Int32,
 ) where (Engine.element_size == 1):
     """One element per thread. No vectorization, so alignment is irrelevant.
@@ -75,7 +75,7 @@ def unaligned_kernel[
     output: TileTensor[
         mut=True, dtype, LayoutType, MutAnyOrigin, Engine=Engine
     ],
-    a: TileTensor[mut=False, dtype, LayoutType, ImmutAnyOrigin, Engine=Engine],
+    a: TileTensor[mut=False, dtype, LayoutType, ImmAnyOrigin, Engine=Engine],
     size_dev: Int32,
 ) where (Engine.element_size == 1):
     """Vectorized by SIMD_WIDTH, but the access alignment is *under-stated*.
@@ -107,7 +107,7 @@ def aligned_kernel[
     output: TileTensor[
         mut=True, dtype, LayoutType, MutAnyOrigin, Engine=Engine
     ],
-    a: TileTensor[mut=False, dtype, LayoutType, ImmutAnyOrigin, Engine=Engine],
+    a: TileTensor[mut=False, dtype, LayoutType, ImmAnyOrigin, Engine=Engine],
     size_dev: Int32,
 ) where (Engine.element_size == 1):
     """Same vectorized kernel, but the access alignment is communicated.

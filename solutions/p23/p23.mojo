@@ -47,8 +47,8 @@ def elementwise_add[
     Engine: TensorEngine,
 ](
     output: TileTensor[mut=True, dtype, LayoutT, MutAnyOrigin, Engine=Engine],
-    a: TileTensor[mut=False, dtype, LayoutT, ImmutAnyOrigin, Engine=Engine],
-    b: TileTensor[mut=False, dtype, LayoutT, ImmutAnyOrigin, Engine=Engine],
+    a: TileTensor[mut=False, dtype, LayoutT, ImmAnyOrigin, Engine=Engine],
+    b: TileTensor[mut=False, dtype, LayoutT, ImmAnyOrigin, Engine=Engine],
     ctx: DeviceContext[],
 ) raises where (Engine.element_size == 1):
     @inline(.always)
@@ -83,8 +83,8 @@ def tiled_elementwise_add[
     Engine: TensorEngine,
 ](
     output: TileTensor[mut=True, dtype, LayoutT, MutAnyOrigin, Engine=Engine],
-    a: TileTensor[mut=False, dtype, LayoutT, ImmutAnyOrigin, Engine=Engine],
-    b: TileTensor[mut=False, dtype, LayoutT, ImmutAnyOrigin, Engine=Engine],
+    a: TileTensor[mut=False, dtype, LayoutT, ImmAnyOrigin, Engine=Engine],
+    b: TileTensor[mut=False, dtype, LayoutT, ImmAnyOrigin, Engine=Engine],
     ctx: DeviceContext[],
 ) raises where (Engine.element_size == 1):
     @inline(.always)
@@ -123,8 +123,8 @@ def manual_vectorized_tiled_elementwise_add[
     Engine: TensorEngine,
 ](
     output: TileTensor[mut=True, dtype, LayoutT, MutAnyOrigin, Engine=Engine],
-    a: TileTensor[mut=False, dtype, LayoutT, ImmutAnyOrigin, Engine=Engine],
-    b: TileTensor[mut=False, dtype, LayoutT, ImmutAnyOrigin, Engine=Engine],
+    a: TileTensor[mut=False, dtype, LayoutT, ImmAnyOrigin, Engine=Engine],
+    b: TileTensor[mut=False, dtype, LayoutT, ImmAnyOrigin, Engine=Engine],
     ctx: DeviceContext[],
 ) raises where (Engine.element_size == 1):
     # Each tile contains tile_size groups of simd_width elements
@@ -167,8 +167,8 @@ def vectorize_within_tiles_elementwise_add[
     Engine: TensorEngine,
 ](
     output: TileTensor[mut=True, dtype, LayoutT, MutAnyOrigin, Engine=Engine],
-    a: TileTensor[mut=False, dtype, LayoutT, ImmutAnyOrigin, Engine=Engine],
-    b: TileTensor[mut=False, dtype, LayoutT, ImmutAnyOrigin, Engine=Engine],
+    a: TileTensor[mut=False, dtype, LayoutT, ImmAnyOrigin, Engine=Engine],
+    b: TileTensor[mut=False, dtype, LayoutT, ImmAnyOrigin, Engine=Engine],
     ctx: DeviceContext[],
 ) raises where (Engine.element_size == 1):
     # Each tile contains tile_size elements (not SIMD groups)

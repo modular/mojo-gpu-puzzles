@@ -53,8 +53,8 @@ def matmul_idiomatic_tiled[
     dtype: DType = .float32,
 ](
     output: TileTensor[mut=True, dtype, OutLayout, MutAnyOrigin, Engine=Engine],
-    a: TileTensor[mut=False, dtype, ALayout, ImmutAnyOrigin, Engine=Engine],
-    b: TileTensor[mut=False, dtype, BLayout, ImmutAnyOrigin, Engine=Engine],
+    a: TileTensor[mut=False, dtype, ALayout, ImmAnyOrigin, Engine=Engine],
+    b: TileTensor[mut=False, dtype, BLayout, ImmAnyOrigin, Engine=Engine],
 ) where (Engine.element_size == 1):
     """Updated idiomatic tiled matrix multiplication from p16."""
     var local_row = thread_idx.y
@@ -132,7 +132,7 @@ def transpose_kernel[
     dtype: DType = .float32,
 ](
     output: TileTensor[mut=True, dtype, OutLayout, MutAnyOrigin, Engine=Engine],
-    inp: TileTensor[mut=False, dtype, InLayout, ImmutAnyOrigin, Engine=Engine],
+    inp: TileTensor[mut=False, dtype, InLayout, ImmAnyOrigin, Engine=Engine],
 ) where (Engine.element_size == 1):
     """Transpose matrix using shared memory tiling for coalesced access."""
     comptime assert output.flat_rank == 2
@@ -180,7 +180,7 @@ def softmax_gpu_kernel[
         mut=True, dtype, LayoutType, MutAnyOrigin, Engine=Engine
     ],
     input: TileTensor[
-        mut=False, dtype, LayoutType, ImmutAnyOrigin, Engine=Engine
+        mut=False, dtype, LayoutType, ImmAnyOrigin, Engine=Engine
     ],
 ) where (Engine.element_size == 1):
     comptime assert (
@@ -253,9 +253,9 @@ def attention_cpu_kernel[
     dtype: DType = .float32,
 ](
     output: TileTensor[mut=True, dtype, OutLayout, MutAnyOrigin, Engine=Engine],
-    q: TileTensor[mut=False, dtype, QLayout, ImmutAnyOrigin, Engine=Engine],
-    k: TileTensor[mut=False, dtype, KLayout, ImmutAnyOrigin, Engine=Engine],
-    v: TileTensor[mut=False, dtype, VLayout, ImmutAnyOrigin, Engine=Engine],
+    q: TileTensor[mut=False, dtype, QLayout, ImmAnyOrigin, Engine=Engine],
+    k: TileTensor[mut=False, dtype, KLayout, ImmAnyOrigin, Engine=Engine],
+    v: TileTensor[mut=False, dtype, VLayout, ImmAnyOrigin, Engine=Engine],
 ) where (Engine.element_size == 1):
     """CPU implementation of vector attention."""
     comptime assert output.flat_rank == 1
@@ -445,7 +445,7 @@ struct AttentionCustomOp:
                     mut=False,
                     dtype,
                     ScoresLayout,
-                    ImmutAnyOrigin,
+                    ImmAnyOrigin,
                     Engine=weights_in_tt.Engine,
                 ]
             ](weights_in_tt)

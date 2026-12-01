@@ -40,8 +40,8 @@ def conv_1d_simple[
     Engine: TensorEngine,
 ](
     output: TileTensor[mut=True, dtype, OutLayout, MutAnyOrigin, Engine=Engine],
-    a: TileTensor[mut=False, dtype, InLayout, ImmutAnyOrigin, Engine=Engine],
-    b: TileTensor[mut=False, dtype, ConvLayout, ImmutAnyOrigin, Engine=Engine],
+    a: TileTensor[mut=False, dtype, InLayout, ImmAnyOrigin, Engine=Engine],
+    b: TileTensor[mut=False, dtype, ConvLayout, ImmAnyOrigin, Engine=Engine],
 ) where (Engine.element_size == 1):
     var global_i = block_dim.x * block_idx.x + thread_idx.x
     var local_i = thread_idx.x
@@ -94,8 +94,8 @@ def conv_1d_block_boundary[
     output: TileTensor[
         mut=True, dtype, Out2Layout, MutAnyOrigin, Engine=Engine
     ],
-    a: TileTensor[mut=False, dtype, In2Layout, ImmutAnyOrigin, Engine=Engine],
-    b: TileTensor[mut=False, dtype, Conv2Layout, ImmutAnyOrigin, Engine=Engine],
+    a: TileTensor[mut=False, dtype, In2Layout, ImmAnyOrigin, Engine=Engine],
+    b: TileTensor[mut=False, dtype, Conv2Layout, ImmAnyOrigin, Engine=Engine],
 ) where (Engine.element_size == 1):
     var global_i = block_dim.x * block_idx.x + thread_idx.x
     var local_i = thread_idx.x

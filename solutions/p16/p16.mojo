@@ -38,8 +38,8 @@ def naive_matmul[
     output: TileTensor[
         mut=True, dtype, LayoutType, MutAnyOrigin, Engine=Engine
     ],
-    a: TileTensor[mut=False, dtype, LayoutType, ImmutAnyOrigin, Engine=Engine],
-    b: TileTensor[mut=False, dtype, LayoutType, ImmutAnyOrigin, Engine=Engine],
+    a: TileTensor[mut=False, dtype, LayoutType, ImmAnyOrigin, Engine=Engine],
+    b: TileTensor[mut=False, dtype, LayoutType, ImmAnyOrigin, Engine=Engine],
 ) where (Engine.element_size == 1):
     var row = block_dim.y * block_idx.y + thread_idx.y
     var col = block_dim.x * block_idx.x + thread_idx.x
@@ -64,8 +64,8 @@ def single_block_matmul[
     output: TileTensor[
         mut=True, dtype, LayoutType, MutAnyOrigin, Engine=Engine
     ],
-    a: TileTensor[mut=False, dtype, LayoutType, ImmutAnyOrigin, Engine=Engine],
-    b: TileTensor[mut=False, dtype, LayoutType, ImmutAnyOrigin, Engine=Engine],
+    a: TileTensor[mut=False, dtype, LayoutType, ImmAnyOrigin, Engine=Engine],
+    b: TileTensor[mut=False, dtype, LayoutType, ImmAnyOrigin, Engine=Engine],
 ) where (Engine.element_size == 1):
     var row = block_dim.y * block_idx.y + thread_idx.y
     var col = block_dim.x * block_idx.x + thread_idx.x
@@ -113,10 +113,10 @@ def matmul_tiled[
         mut=True, dtype, LayoutTiledType, MutAnyOrigin, Engine=Engine
     ],
     a: TileTensor[
-        mut=False, dtype, LayoutTiledType, ImmutAnyOrigin, Engine=Engine
+        mut=False, dtype, LayoutTiledType, ImmAnyOrigin, Engine=Engine
     ],
     b: TileTensor[
-        mut=False, dtype, LayoutTiledType, ImmutAnyOrigin, Engine=Engine
+        mut=False, dtype, LayoutTiledType, ImmAnyOrigin, Engine=Engine
     ],
 ) where (Engine.element_size == 1):
     var local_row = thread_idx.y
@@ -179,10 +179,10 @@ def matmul_idiomatic_tiled[
         mut=True, dtype, LayoutTiledType, MutAnyOrigin, Engine=Engine
     ],
     a: TileTensor[
-        mut=False, dtype, LayoutTiledType, ImmutAnyOrigin, Engine=Engine
+        mut=False, dtype, LayoutTiledType, ImmAnyOrigin, Engine=Engine
     ],
     b: TileTensor[
-        mut=False, dtype, LayoutTiledType, ImmutAnyOrigin, Engine=Engine
+        mut=False, dtype, LayoutTiledType, ImmAnyOrigin, Engine=Engine
     ],
 ) where (Engine.element_size == 1):
     var local_row = thread_idx.y

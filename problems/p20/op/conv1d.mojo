@@ -36,11 +36,9 @@ def conv1d_kernel[
     dtype: DType = .float32,
 ](
     output: TileTensor[mut=True, dtype, OutLayout, MutAnyOrigin, Engine=Engine],
-    input: TileTensor[
-        mut=False, dtype, InLayout, ImmutAnyOrigin, Engine=Engine
-    ],
+    input: TileTensor[mut=False, dtype, InLayout, ImmAnyOrigin, Engine=Engine],
     kernel: TileTensor[
-        mut=False, dtype, ConvLayout, ImmutAnyOrigin, Engine=Engine
+        mut=False, dtype, ConvLayout, ImmAnyOrigin, Engine=Engine
     ],
 ) where (Engine.element_size == 1):
     var global_i = block_dim.x * block_idx.x + thread_idx.x

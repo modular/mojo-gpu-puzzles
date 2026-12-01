@@ -36,7 +36,7 @@ def minimal_kernel[
     Engine: TensorEngine,
 ](
     y: TileTensor[mut=True, dtype, LayoutType, MutAnyOrigin, Engine=Engine],
-    x: TileTensor[mut=False, dtype, LayoutType, ImmutAnyOrigin, Engine=Engine],
+    x: TileTensor[mut=False, dtype, LayoutType, ImmAnyOrigin, Engine=Engine],
     alpha: Float32,
     size_dev: Int32,
 ) where (Engine.element_size == 1):
@@ -57,7 +57,7 @@ def sophisticated_kernel[
     Engine: TensorEngine,
 ](
     y: TileTensor[mut=True, dtype, LayoutType, MutAnyOrigin, Engine=Engine],
-    x: TileTensor[mut=False, dtype, LayoutType, ImmutAnyOrigin, Engine=Engine],
+    x: TileTensor[mut=False, dtype, LayoutType, ImmAnyOrigin, Engine=Engine],
     alpha: Float32,
     size_dev: Int32,
 ) where (Engine.element_size == 1):
@@ -153,7 +153,7 @@ def balanced_kernel[
     Engine: TensorEngine,
 ](
     y: TileTensor[mut=True, dtype, LayoutType, MutAnyOrigin, Engine=Engine],
-    x: TileTensor[mut=False, dtype, LayoutType, ImmutAnyOrigin, Engine=Engine],
+    x: TileTensor[mut=False, dtype, LayoutType, ImmAnyOrigin, Engine=Engine],
     alpha: Float32,
     size_dev: Int32,
 ) where (Engine.element_size == 1):

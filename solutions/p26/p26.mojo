@@ -38,7 +38,7 @@ def butterfly_pair_swap[
         mut=True, dtype, LayoutType, MutAnyOrigin, Engine=Engine
     ],
     input: TileTensor[
-        mut=False, dtype, LayoutType, ImmutAnyOrigin, Engine=Engine
+        mut=False, dtype, LayoutType, ImmAnyOrigin, Engine=Engine
     ],
 ) where (Engine.element_size == 1):
     """
@@ -73,7 +73,7 @@ def butterfly_parallel_max[
         mut=True, dtype, LayoutType, MutAnyOrigin, Engine=Engine
     ],
     input: TileTensor[
-        mut=False, dtype, LayoutType, ImmutAnyOrigin, Engine=Engine
+        mut=False, dtype, LayoutType, ImmAnyOrigin, Engine=Engine
     ],
 ) where (Engine.element_size == 1):
     """
@@ -117,7 +117,7 @@ def butterfly_conditional_max[
         mut=True, dtype, Layout2Type, MutAnyOrigin, Engine=Engine
     ],
     input: TileTensor[
-        mut=False, dtype, Layout2Type, ImmutAnyOrigin, Engine=Engine
+        mut=False, dtype, Layout2Type, ImmAnyOrigin, Engine=Engine
     ],
 ) where (Engine.element_size == 1):
     """
@@ -162,7 +162,7 @@ def warp_inclusive_prefix_sum[
         mut=True, dtype, LayoutType, MutAnyOrigin, Engine=Engine
     ],
     input: TileTensor[
-        mut=False, dtype, LayoutType, ImmutAnyOrigin, Engine=Engine
+        mut=False, dtype, LayoutType, ImmAnyOrigin, Engine=Engine
     ],
 ) where (Engine.element_size == 1):
     """
@@ -208,7 +208,7 @@ def warp_partition[
         mut=True, dtype, LayoutType, MutAnyOrigin, Engine=Engine
     ],
     input: TileTensor[
-        mut=False, dtype, LayoutType, ImmutAnyOrigin, Engine=Engine
+        mut=False, dtype, LayoutType, ImmAnyOrigin, Engine=Engine
     ],
     pivot: Float32,
 ) where (Engine.element_size == 1):

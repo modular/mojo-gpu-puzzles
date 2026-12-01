@@ -37,10 +37,10 @@ def embedding_kernel_coalesced[
 ](
     output: TileTensor[mut=True, dtype, OutLayout, MutAnyOrigin, Engine=Engine],
     indices: TileTensor[
-        mut=False, .int32, IndicesLayout, ImmutAnyOrigin, Engine=Engine
+        mut=False, .int32, IndicesLayout, ImmAnyOrigin, Engine=Engine
     ],
     weights: TileTensor[
-        mut=False, dtype, WeightsLayout, ImmutAnyOrigin, Engine=Engine
+        mut=False, dtype, WeightsLayout, ImmAnyOrigin, Engine=Engine
     ],
 ) where (Engine.element_size == 1):
     """
@@ -93,10 +93,10 @@ def embedding_kernel_2d[
 ](
     output: TileTensor[mut=True, dtype, OutLayout, MutAnyOrigin, Engine=Engine],
     indices: TileTensor[
-        mut=False, .int32, IndicesLayout, ImmutAnyOrigin, Engine=Engine
+        mut=False, .int32, IndicesLayout, ImmAnyOrigin, Engine=Engine
     ],
     weights: TileTensor[
-        mut=False, dtype, WeightsLayout, ImmutAnyOrigin, Engine=Engine
+        mut=False, dtype, WeightsLayout, ImmAnyOrigin, Engine=Engine
     ],
 ) where (Engine.element_size == 1):
     """

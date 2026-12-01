@@ -39,7 +39,7 @@ def no_conflict_kernel[
         mut=True, dtype, LayoutType, MutAnyOrigin, Engine=Engine
     ],
     input: TileTensor[
-        mut=False, dtype, LayoutType, ImmutAnyOrigin, Engine=Engine
+        mut=False, dtype, LayoutType, ImmAnyOrigin, Engine=Engine
     ],
     size_dev: Int32,
 ) where (Engine.element_size == 1):
@@ -84,7 +84,7 @@ def two_way_conflict_kernel[
         mut=True, dtype, LayoutType, MutAnyOrigin, Engine=Engine
     ],
     input: TileTensor[
-        mut=False, dtype, LayoutType, ImmutAnyOrigin, Engine=Engine
+        mut=False, dtype, LayoutType, ImmAnyOrigin, Engine=Engine
     ],
     size_dev: Int32,
 ) where (Engine.element_size == 1):
