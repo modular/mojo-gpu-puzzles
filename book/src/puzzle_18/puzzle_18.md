@@ -294,7 +294,7 @@ def softmax_gpu_kernel[
 ](
     output: TileTensor[mut=True, dtype, OutLayout, MutAnyOrigin, Engine=Engine],
     input: TileTensor[
-        mut=False, dtype, InLayout, ImmutAnyOrigin, Engine=Engine
+        mut=False, dtype, InLayout, ImmAnyOrigin, Engine=Engine
     ],
 ) where (Engine.element_size == 1)
 ```

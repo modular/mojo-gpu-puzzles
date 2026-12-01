@@ -41,8 +41,8 @@ def block_sum_dot_product[
     Engine: TensorEngine,
 ](
     output: TileTensor[mut=True, dtype, OutLayout, MutAnyOrigin, Engine=Engine],
-    a: TileTensor[mut=False, dtype, InLayout, ImmutAnyOrigin, Engine=Engine],
-    b: TileTensor[mut=False, dtype, InLayout, ImmutAnyOrigin, Engine=Engine],
+    a: TileTensor[mut=False, dtype, InLayout, ImmAnyOrigin, Engine=Engine],
+    b: TileTensor[mut=False, dtype, InLayout, ImmAnyOrigin, Engine=Engine],
     size_dev: Int32,
 ) where (Engine.element_size == 1):
     """Dot product using block.sum() - convenience function like warp.sum()!
@@ -78,8 +78,8 @@ def traditional_dot_product[
     Engine: TensorEngine,
 ](
     output: TileTensor[mut=True, dtype, OutLayout, MutAnyOrigin, Engine=Engine],
-    a: TileTensor[mut=False, dtype, InLayout, ImmutAnyOrigin, Engine=Engine],
-    b: TileTensor[mut=False, dtype, InLayout, ImmutAnyOrigin, Engine=Engine],
+    a: TileTensor[mut=False, dtype, InLayout, ImmAnyOrigin, Engine=Engine],
+    b: TileTensor[mut=False, dtype, InLayout, ImmAnyOrigin, Engine=Engine],
     size_dev: Int32,
 ) where (Engine.element_size == 1):
     """Traditional dot product using shared memory + barriers + tree reduction.
@@ -125,7 +125,7 @@ def block_histogram_bin_extract[
     Engine: TensorEngine,
 ](
     input_data: TileTensor[
-        mut=False, dtype, InLayout, ImmutAnyOrigin, Engine=Engine
+        mut=False, dtype, InLayout, ImmAnyOrigin, Engine=Engine
     ],
     bin_output: TileTensor[
         mut=True, dtype, BinLayout, MutAnyOrigin, Engine=Engine
@@ -200,7 +200,7 @@ def block_normalize_vector[
     Engine: TensorEngine,
 ](
     input_data: TileTensor[
-        mut=False, dtype, InLayout, ImmutAnyOrigin, Engine=Engine
+        mut=False, dtype, InLayout, ImmAnyOrigin, Engine=Engine
     ],
     output_data: TileTensor[
         mut=True, dtype, VectorLayout, MutAnyOrigin, Engine=Engine

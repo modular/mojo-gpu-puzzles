@@ -37,9 +37,7 @@ def softmax_gpu_kernel[
     dtype: DType = .float32,
 ](
     output: TileTensor[mut=True, dtype, OutLayout, MutAnyOrigin, Engine=Engine],
-    input: TileTensor[
-        mut=False, dtype, InLayout, ImmutAnyOrigin, Engine=Engine
-    ],
+    input: TileTensor[mut=False, dtype, InLayout, ImmAnyOrigin, Engine=Engine],
 ) where (Engine.element_size == 1):
     comptime assert (
         dtype.is_floating_point()
@@ -110,9 +108,7 @@ def softmax_cpu_kernel[
     dtype: DType = .float32,
 ](
     output: TileTensor[mut=True, dtype, OutLayout, MutAnyOrigin, Engine=Engine],
-    input: TileTensor[
-        mut=False, dtype, InLayout, ImmutAnyOrigin, Engine=Engine
-    ],
+    input: TileTensor[mut=False, dtype, InLayout, ImmAnyOrigin, Engine=Engine],
 ) where (Engine.element_size == 1):
     comptime assert (
         dtype.is_floating_point()

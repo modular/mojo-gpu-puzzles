@@ -44,8 +44,8 @@ def matmul_idiomatic_tiled[
     dtype: DType = .float32,
 ](
     output: TileTensor[mut=True, dtype, OutLayout, MutAnyOrigin, Engine=Engine],
-    a: TileTensor[mut=False, dtype, ALayout, ImmutAnyOrigin, Engine=Engine],
-    b: TileTensor[mut=False, dtype, BLayout, ImmutAnyOrigin, Engine=Engine],
+    a: TileTensor[mut=False, dtype, ALayout, ImmAnyOrigin, Engine=Engine],
+    b: TileTensor[mut=False, dtype, BLayout, ImmAnyOrigin, Engine=Engine],
 ) where (Engine.element_size == 1):
     """Idiomatic tiled matrix multiplication from p19."""
     var local_row = thread_idx.y
@@ -130,13 +130,13 @@ def layernorm_kernel[
         mut=True, dtype, OutputLayout, MutAnyOrigin, Engine=Engine
     ],
     input: TileTensor[
-        mut=False, dtype, InputLayout, ImmutAnyOrigin, Engine=Engine
+        mut=False, dtype, InputLayout, ImmAnyOrigin, Engine=Engine
     ],
     ln_weight: TileTensor[
-        mut=False, dtype, LnParamsLayout, ImmutAnyOrigin, Engine=Engine
+        mut=False, dtype, LnParamsLayout, ImmAnyOrigin, Engine=Engine
     ],
     ln_bias: TileTensor[
-        mut=False, dtype, LnParamsLayout, ImmutAnyOrigin, Engine=Engine
+        mut=False, dtype, LnParamsLayout, ImmAnyOrigin, Engine=Engine
     ],
 ) where (Engine.element_size == 1):
     var batch_idx = block_idx.x
@@ -184,7 +184,7 @@ def transpose_kernel[
     dtype: DType = .float32,
 ](
     output: TileTensor[mut=True, dtype, OutLayout, MutAnyOrigin, Engine=Engine],
-    inp: TileTensor[mut=False, dtype, InLayout, ImmutAnyOrigin, Engine=Engine],
+    inp: TileTensor[mut=False, dtype, InLayout, ImmAnyOrigin, Engine=Engine],
 ) where (Engine.element_size == 1):
     """Transpose matrix using shared memory tiling for coalesced access.
     We will learn more about coalesced access in the next part.
@@ -237,11 +237,9 @@ def add_bias_kernel[
         mut=True, dtype, OutputLayout, MutAnyOrigin, Engine=Engine
     ],
     input: TileTensor[
-        mut=False, dtype, InputLayout, ImmutAnyOrigin, Engine=Engine
+        mut=False, dtype, InputLayout, ImmAnyOrigin, Engine=Engine
     ],
-    bias: TileTensor[
-        mut=False, dtype, BiasLayout, ImmutAnyOrigin, Engine=Engine
-    ],
+    bias: TileTensor[mut=False, dtype, BiasLayout, ImmAnyOrigin, Engine=Engine],
 ) where (Engine.element_size == 1):
     """Simple bias addition."""
     comptime assert output.flat_rank == 3
@@ -279,19 +277,19 @@ def minimal_fused_kernel[
         mut=True, dtype, OutputLayout, MutAnyOrigin, Engine=Engine
     ],
     input: TileTensor[
-        mut=False, dtype, InputLayout, ImmutAnyOrigin, Engine=Engine
+        mut=False, dtype, InputLayout, ImmAnyOrigin, Engine=Engine
     ],
     ln_weight: TileTensor[
-        mut=False, dtype, LnParamsLayout, ImmutAnyOrigin, Engine=Engine
+        mut=False, dtype, LnParamsLayout, ImmAnyOrigin, Engine=Engine
     ],
     ln_bias: TileTensor[
-        mut=False, dtype, LnParamsLayout, ImmutAnyOrigin, Engine=Engine
+        mut=False, dtype, LnParamsLayout, ImmAnyOrigin, Engine=Engine
     ],
     linear_weight: TileTensor[
-        mut=False, dtype, WeightLayout, ImmutAnyOrigin, Engine=Engine
+        mut=False, dtype, WeightLayout, ImmAnyOrigin, Engine=Engine
     ],
     linear_bias: TileTensor[
-        mut=False, dtype, BiasLayout, ImmutAnyOrigin, Engine=Engine
+        mut=False, dtype, BiasLayout, ImmAnyOrigin, Engine=Engine
     ],
 ) where (Engine.element_size == 1):
     """Minimal fused kernel: one thread per sequence position."""
@@ -371,19 +369,19 @@ def minimal_fused_kernel_backward[
         mut=True, dtype, GradBiasLayout, MutAnyOrigin, Engine=Engine
     ],
     grad_output: TileTensor[
-        mut=False, dtype, GradOutputLayout, ImmutAnyOrigin, Engine=Engine
+        mut=False, dtype, GradOutputLayout, ImmAnyOrigin, Engine=Engine
     ],
     input: TileTensor[
-        mut=False, dtype, InputLayout, ImmutAnyOrigin, Engine=Engine
+        mut=False, dtype, InputLayout, ImmAnyOrigin, Engine=Engine
     ],
     ln_weight: TileTensor[
-        mut=False, dtype, LnParamsLayout, ImmutAnyOrigin, Engine=Engine
+        mut=False, dtype, LnParamsLayout, ImmAnyOrigin, Engine=Engine
     ],
     ln_bias: TileTensor[
-        mut=False, dtype, LnParamsLayout, ImmutAnyOrigin, Engine=Engine
+        mut=False, dtype, LnParamsLayout, ImmAnyOrigin, Engine=Engine
     ],
     linear_weight: TileTensor[
-        mut=False, dtype, WeightLayout, ImmutAnyOrigin, Engine=Engine
+        mut=False, dtype, WeightLayout, ImmAnyOrigin, Engine=Engine
     ],
 ) where (Engine.element_size == 1):
     """Fused backward kernel: atomics for safe gradient accumulation."""

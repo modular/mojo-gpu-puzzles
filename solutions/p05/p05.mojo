@@ -35,8 +35,8 @@ def broadcast_add[
     Engine: TensorEngine,
 ](
     output: TileTensor[mut=True, dtype, OutLayout, MutAnyOrigin, Engine=Engine],
-    a: TileTensor[mut=False, dtype, ALayout, ImmutAnyOrigin, Engine=Engine],
-    b: TileTensor[mut=False, dtype, BLayout, ImmutAnyOrigin, Engine=Engine],
+    a: TileTensor[mut=False, dtype, ALayout, ImmAnyOrigin, Engine=Engine],
+    b: TileTensor[mut=False, dtype, BLayout, ImmAnyOrigin, Engine=Engine],
     size_dev: Int32,
 ) where (Engine.element_size == 1):
     var size = Int(size_dev)

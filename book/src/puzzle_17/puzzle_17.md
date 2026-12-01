@@ -229,7 +229,7 @@ Let's break down how this works in the larger context:
      comes from the op's compile-time parameters, so every tensor passed to
      the kernel shares the same `Engine` and the kernel's indexing arithmetic
      is resolved statically
-   - `.as_unsafe_any_origin()` matches the `MutAnyOrigin` and `ImmutAnyOrigin`
+   - `.as_unsafe_any_origin()` matches the `MutAnyOrigin` and `ImmAnyOrigin`
      origins in the kernel signature
 
 3. **Device Context Usage**:

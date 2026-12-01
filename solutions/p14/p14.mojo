@@ -38,7 +38,7 @@ def prefix_sum_simple[
     output: TileTensor[
         mut=True, dtype, LayoutType, MutAnyOrigin, Engine=Engine
     ],
-    a: TileTensor[mut=False, dtype, LayoutType, ImmutAnyOrigin, Engine=Engine],
+    a: TileTensor[mut=False, dtype, LayoutType, ImmAnyOrigin, Engine=Engine],
     size_dev: Int32,
 ) where (Engine.element_size == 1):
     var size = Int(size_dev)
@@ -91,7 +91,7 @@ def prefix_sum_local_phase[
     output: TileTensor[
         mut=True, dtype, ExtendedLayout, MutAnyOrigin, Engine=Engine
     ],
-    a: TileTensor[mut=False, dtype, Layout2Type, ImmutAnyOrigin, Engine=Engine],
+    a: TileTensor[mut=False, dtype, Layout2Type, ImmAnyOrigin, Engine=Engine],
     size_dev: Int32,
 ) where (Engine.element_size == 1):
     var size = Int(size_dev)

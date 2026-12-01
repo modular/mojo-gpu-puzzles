@@ -49,9 +49,7 @@ def process_sliding_window[
     output: TileTensor[
         mut=True, dtype, VectorLayout, MutAnyOrigin, Engine=Engine
     ],
-    a: TileTensor[
-        mut=False, dtype, VectorLayout, ImmutAnyOrigin, Engine=Engine
-    ],
+    a: TileTensor[mut=False, dtype, VectorLayout, ImmAnyOrigin, Engine=Engine],
 ) where (Engine.element_size == 1):
     var thread_id = thread_idx.x
 
@@ -77,9 +75,7 @@ def collaborative_filter[
     output: TileTensor[
         mut=True, dtype, VectorLayout, MutAnyOrigin, Engine=Engine
     ],
-    a: TileTensor[
-        mut=False, dtype, VectorLayout, ImmutAnyOrigin, Engine=Engine
-    ],
+    a: TileTensor[mut=False, dtype, VectorLayout, ImmAnyOrigin, Engine=Engine],
 ) where (Engine.element_size == 1):
     var thread_id = thread_idx.x
 
