@@ -293,19 +293,19 @@ struct AttentionCustomOp:
         comptime assert type_of(k).rank == 2, "k must be a 2D tensor"
         comptime assert type_of(v).rank == 2, "v must be a 2D tensor"
         var output_tensor = TileTensor(
-            ptr=output.to_tile_tensor[dtype]().ptr,
+            ptr=output.to_tile_tensor[dtype]().unsafe_ptr(),
             layout=row_major[d](),
         ).as_unsafe_any_origin()
         var q_tensor = TileTensor(
-            ptr=q.to_tile_tensor[dtype]().as_imm().ptr,
+            ptr=q.to_tile_tensor[dtype]().as_imm().unsafe_ptr(),
             layout=row_major[d](),
         ).as_unsafe_any_origin()
         var k_tensor = TileTensor(
-            ptr=k.to_tile_tensor[dtype]().as_imm().ptr,
+            ptr=k.to_tile_tensor[dtype]().as_imm().unsafe_ptr(),
             layout=row_major[seq_len, d](),
         ).as_unsafe_any_origin()
         var v_tensor = TileTensor(
-            ptr=v.to_tile_tensor[dtype]().as_imm().ptr,
+            ptr=v.to_tile_tensor[dtype]().as_imm().unsafe_ptr(),
             layout=row_major[seq_len, d](),
         ).as_unsafe_any_origin()
         comptime if ctx.target.is_gpu():

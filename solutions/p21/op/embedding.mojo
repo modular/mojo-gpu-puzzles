@@ -168,15 +168,15 @@ struct EmbeddingCustomOp:
             type_of(weights).rank == 2
         ), "weights must be a 2D tensor"
         var output_tensor = TileTensor(
-            ptr=output.to_tile_tensor[.float32]().ptr,
+            ptr=output.to_tile_tensor[.float32]().unsafe_ptr(),
             layout=row_major[batch_size, seq_len, embed_dim](),
         ).as_unsafe_any_origin()
         var indices_tensor = TileTensor(
-            ptr=indices.to_tile_tensor[.int32]().as_imm().ptr,
+            ptr=indices.to_tile_tensor[.int32]().as_imm().unsafe_ptr(),
             layout=row_major[batch_size, seq_len](),
         ).as_unsafe_any_origin()
         var weights_tensor = TileTensor(
-            ptr=weights.to_tile_tensor[.float32]().as_imm().ptr,
+            ptr=weights.to_tile_tensor[.float32]().as_imm().unsafe_ptr(),
             layout=row_major[vocab_size, embed_dim](),
         ).as_unsafe_any_origin()
         comptime if ctx.target.is_gpu():
@@ -253,15 +253,15 @@ struct Embedding2DCustomOp:
             type_of(weights).rank == 2
         ), "weights must be a 2D tensor"
         var output_tensor = TileTensor(
-            ptr=output.to_tile_tensor[.float32]().ptr,
+            ptr=output.to_tile_tensor[.float32]().unsafe_ptr(),
             layout=row_major[batch_size, seq_len, embed_dim](),
         ).as_unsafe_any_origin()
         var indices_tensor = TileTensor(
-            ptr=indices.to_tile_tensor[.int32]().as_imm().ptr,
+            ptr=indices.to_tile_tensor[.int32]().as_imm().unsafe_ptr(),
             layout=row_major[batch_size, seq_len](),
         ).as_unsafe_any_origin()
         var weights_tensor = TileTensor(
-            ptr=weights.to_tile_tensor[.float32]().as_imm().ptr,
+            ptr=weights.to_tile_tensor[.float32]().as_imm().unsafe_ptr(),
             layout=row_major[vocab_size, embed_dim](),
         ).as_unsafe_any_origin()
         comptime if ctx.target.is_gpu():
