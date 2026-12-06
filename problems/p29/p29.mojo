@@ -141,9 +141,9 @@ def double_buffered_stencil_computation[
 
     # Initialize barriers (only thread 0)
     if local_i == 0:
-        mbarrier_init(init_barrier.ptr, TPB)
-        mbarrier_init(iter_barrier.ptr, TPB)
-        mbarrier_init(final_barrier.ptr, TPB)
+        mbarrier_init(init_barrier.unsafe_ptr(), TPB)
+        mbarrier_init(iter_barrier.unsafe_ptr(), TPB)
+        mbarrier_init(final_barrier.unsafe_ptr(), TPB)
 
     # Per NVIDIA's async-barrier docs, mbarrier objects must be visible to all
     # threads before any thread calls mbarrier_arrive on them.
@@ -155,8 +155,8 @@ def double_buffered_stencil_computation[
 
     # Wait for buffer_A initialization. mbarrier_test_wait is a non-blocking
     # poll, so spin until it reports completion.
-    var init_token = mbarrier_arrive(init_barrier.ptr)
-    while not mbarrier_test_wait(init_barrier.ptr, init_token):
+    var init_token = mbarrier_arrive(init_barrier.unsafe_ptr())
+    while not mbarrier_test_wait(init_barrier.unsafe_ptr(), init_token):
         pass
 
     # Iterative stencil processing with double-buffering
@@ -177,8 +177,8 @@ def double_buffered_stencil_computation[
         # non-blocking, so poll until every thread has arrived. The barrier
         # advances to its next phase on its own, so it is not re-initialized,
         # and each thread waits on the token its own arrive returned.
-        var iter_token = mbarrier_arrive(iter_barrier.ptr)
-        while not mbarrier_test_wait(iter_barrier.ptr, iter_token):
+        var iter_token = mbarrier_arrive(iter_barrier.unsafe_ptr())
+        while not mbarrier_test_wait(iter_barrier.unsafe_ptr(), iter_token):
             pass
 
     # Write final results from active buffer
@@ -191,8 +191,8 @@ def double_buffered_stencil_computation[
             output[global_i] = buffer_B[local_i]
 
     # Final barrier — poll until every thread has arrived.
-    var final_token = mbarrier_arrive(final_barrier.ptr)
-    while not mbarrier_test_wait(final_barrier.ptr, final_token):
+    var final_token = mbarrier_arrive(final_barrier.unsafe_ptr())
+    while not mbarrier_test_wait(final_barrier.unsafe_ptr(), final_token):
         pass
 
 

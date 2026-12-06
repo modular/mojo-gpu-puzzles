@@ -362,15 +362,17 @@ def minimal_fused_kernel_backward[
     if batch_idx == 0 and seq_idx == 0:
         # Initialize grad_ln_weight and grad_ln_bias
         comptime for h in range(hidden_dim):
-            grad_ln_weight.ptr.unsafe_offset(h).write(0)
-            grad_ln_bias.ptr.unsafe_offset(h).write(0)
+            grad_ln_weight.unsafe_ptr().unsafe_offset(h).write(0)
+            grad_ln_bias.unsafe_ptr().unsafe_offset(h).write(0)
 
         # Initialize grad_weight and grad_bias
         comptime for out_idx in range(output_dim):
-            grad_bias.ptr.unsafe_offset(out_idx).write(0)
+            grad_bias.unsafe_ptr().unsafe_offset(out_idx).write(0)
 
             comptime for h in range(hidden_dim):
-                grad_weight.ptr.unsafe_offset(out_idx * hidden_dim + h).write(0)
+                grad_weight.unsafe_ptr().unsafe_offset(
+                    out_idx * hidden_dim + h
+                ).write(0)
 
     # Note: We cannot use barrier() here as it only synchronizes within a block.
     # The atomic operations will handle synchronization across blocks.
@@ -460,27 +462,27 @@ struct LayerNormLinearCustomOp:
             type_of(linear_bias).rank == 1
         ), "linear_bias must be a 1D tensor"
         var output_tensor = TileTensor(
-            ptr=output.to_tile_tensor[dtype]().ptr,
+            ptr=output.to_tile_tensor[dtype]().unsafe_ptr(),
             layout=output_layout_val,
         ).as_unsafe_any_origin()
         var input_tensor = TileTensor(
-            ptr=input.to_tile_tensor[dtype]().as_imm().ptr,
+            ptr=input.to_tile_tensor[dtype]().as_imm().unsafe_ptr(),
             layout=input_layout_val,
         ).as_unsafe_any_origin()
         var ln_weight_tensor = TileTensor(
-            ptr=ln_weight.to_tile_tensor[dtype]().as_imm().ptr,
+            ptr=ln_weight.to_tile_tensor[dtype]().as_imm().unsafe_ptr(),
             layout=ln_params_layout_val,
         ).as_unsafe_any_origin()
         var ln_bias_tensor = TileTensor(
-            ptr=ln_bias.to_tile_tensor[dtype]().as_imm().ptr,
+            ptr=ln_bias.to_tile_tensor[dtype]().as_imm().unsafe_ptr(),
             layout=ln_params_layout_val,
         ).as_unsafe_any_origin()
         var linear_weight_tensor = TileTensor(
-            ptr=linear_weight.to_tile_tensor[dtype]().as_imm().ptr,
+            ptr=linear_weight.to_tile_tensor[dtype]().as_imm().unsafe_ptr(),
             layout=weight_layout_val,
         ).as_unsafe_any_origin()
         var linear_bias_tensor = TileTensor(
-            ptr=linear_bias.to_tile_tensor[dtype]().as_imm().ptr,
+            ptr=linear_bias.to_tile_tensor[dtype]().as_imm().unsafe_ptr(),
             layout=bias_layout_val,
         ).as_unsafe_any_origin()
 
@@ -773,43 +775,43 @@ struct LayerNormLinearBackwardCustomOp:
             type_of(linear_weight).rank == 2
         ), "linear_weight must be a 2D tensor"
         var grad_input_tensor = TileTensor(
-            ptr=grad_input.to_tile_tensor[dtype]().ptr,
+            ptr=grad_input.to_tile_tensor[dtype]().unsafe_ptr(),
             layout=grad_input_layout_val,
         ).as_unsafe_any_origin()
         var grad_ln_weight_tensor = TileTensor(
-            ptr=grad_ln_weight.to_tile_tensor[dtype]().ptr,
+            ptr=grad_ln_weight.to_tile_tensor[dtype]().unsafe_ptr(),
             layout=grad_ln_weight_layout_val,
         ).as_unsafe_any_origin()
         var grad_ln_bias_tensor = TileTensor(
-            ptr=grad_ln_bias.to_tile_tensor[dtype]().ptr,
+            ptr=grad_ln_bias.to_tile_tensor[dtype]().unsafe_ptr(),
             layout=grad_ln_bias_layout_val,
         ).as_unsafe_any_origin()
         var grad_weight_tensor = TileTensor(
-            ptr=grad_weight.to_tile_tensor[dtype]().ptr,
+            ptr=grad_weight.to_tile_tensor[dtype]().unsafe_ptr(),
             layout=grad_weight_layout_val,
         ).as_unsafe_any_origin()
         var grad_bias_tensor = TileTensor(
-            ptr=grad_bias.to_tile_tensor[dtype]().ptr,
+            ptr=grad_bias.to_tile_tensor[dtype]().unsafe_ptr(),
             layout=grad_bias_layout_val,
         ).as_unsafe_any_origin()
         var grad_output_tensor = TileTensor(
-            ptr=grad_output.to_tile_tensor[dtype]().as_imm().ptr,
+            ptr=grad_output.to_tile_tensor[dtype]().as_imm().unsafe_ptr(),
             layout=grad_output_layout_val,
         ).as_unsafe_any_origin()
         var input_tensor = TileTensor(
-            ptr=input.to_tile_tensor[dtype]().as_imm().ptr,
+            ptr=input.to_tile_tensor[dtype]().as_imm().unsafe_ptr(),
             layout=input_layout_val,
         ).as_unsafe_any_origin()
         var ln_weight_tensor = TileTensor(
-            ptr=ln_weight.to_tile_tensor[dtype]().as_imm().ptr,
+            ptr=ln_weight.to_tile_tensor[dtype]().as_imm().unsafe_ptr(),
             layout=ln_params_layout_val,
         ).as_unsafe_any_origin()
         var ln_bias_tensor = TileTensor(
-            ptr=ln_bias.to_tile_tensor[dtype]().as_imm().ptr,
+            ptr=ln_bias.to_tile_tensor[dtype]().as_imm().unsafe_ptr(),
             layout=ln_params_layout_val,
         ).as_unsafe_any_origin()
         var linear_weight_tensor = TileTensor(
-            ptr=linear_weight.to_tile_tensor[dtype]().as_imm().ptr,
+            ptr=linear_weight.to_tile_tensor[dtype]().as_imm().unsafe_ptr(),
             layout=weight_layout_val,
         ).as_unsafe_any_origin()
 

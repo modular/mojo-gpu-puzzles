@@ -110,15 +110,15 @@ struct Conv1DCustomOp:
         comptime assert type_of(input).rank == 1, "input must be a 1D tensor"
         comptime assert type_of(kernel).rank == 1, "kernel must be a 1D tensor"
         var output_tensor = TileTensor(
-            ptr=output.to_tile_tensor[dtype]().ptr,
+            ptr=output.to_tile_tensor[dtype]().unsafe_ptr(),
             layout=row_major[input_size](),
         ).as_unsafe_any_origin()
         var input_tensor = TileTensor(
-            ptr=input.to_tile_tensor[dtype]().as_imm().ptr,
+            ptr=input.to_tile_tensor[dtype]().as_imm().unsafe_ptr(),
             layout=row_major[input_size](),
         ).as_unsafe_any_origin()
         var kernel_tensor = TileTensor(
-            ptr=kernel.to_tile_tensor[dtype]().as_imm().ptr,
+            ptr=kernel.to_tile_tensor[dtype]().as_imm().unsafe_ptr(),
             layout=row_major[conv_size](),
         ).as_unsafe_any_origin()
         comptime if ctx.target.is_gpu():
@@ -127,7 +127,7 @@ struct Conv1DCustomOp:
             gpu_ctx.enqueue_memset(
                 DeviceBuffer[dtype](
                     gpu_ctx,
-                    output_tensor.ptr,
+                    output_tensor.unsafe_ptr(),
                     input_size,
                     owning=False,
                 ),
