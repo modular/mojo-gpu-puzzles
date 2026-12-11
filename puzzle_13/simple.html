@@ -255,8 +255,8 @@ threads also load one filter element</li>
     Engine: TensorEngine,
 ](
     output: TileTensor[mut=True, dtype, OutLayout, MutAnyOrigin, Engine=Engine],
-    a: TileTensor[mut=False, dtype, InLayout, ImmutAnyOrigin, Engine=Engine],
-    b: TileTensor[mut=False, dtype, ConvLayout, ImmutAnyOrigin, Engine=Engine],
+    a: TileTensor[mut=False, dtype, InLayout, ImmAnyOrigin, Engine=Engine],
+    b: TileTensor[mut=False, dtype, ConvLayout, ImmAnyOrigin, Engine=Engine],
 ) where (Engine.element_size == 1):
     var global_i = block_dim.x * block_idx.x + thread_idx.x
     var local_i = thread_idx.x
@@ -270,7 +270,7 @@ threads also load one filter element</li>
 <div class="solution-tips">
 <ol>
 <li>Use
-<code>stack_allocation[dtype=dtype, address_space=AddressSpace.SHARED](row_major[SIZE]())</code>
+<code>stack_allocation[dtype=dtype, address_space=AddressSpace.shared](row_major[SIZE]())</code>
 for shared memory allocation</li>
 <li>Load input to <code>shared_a[local_i]</code> and filter to <code>shared_b[local_i]</code></li>
 <li>Call <code>barrier()</code> after loading</li>
@@ -316,15 +316,15 @@ expected: HostBuffer([5.0, 8.0, 11.0, 14.0, 5.0, 0.0])
     Engine: TensorEngine,
 ](
     output: TileTensor[mut=True, dtype, OutLayout, MutAnyOrigin, Engine=Engine],
-    a: TileTensor[mut=False, dtype, InLayout, ImmutAnyOrigin, Engine=Engine],
-    b: TileTensor[mut=False, dtype, ConvLayout, ImmutAnyOrigin, Engine=Engine],
+    a: TileTensor[mut=False, dtype, InLayout, ImmAnyOrigin, Engine=Engine],
+    b: TileTensor[mut=False, dtype, ConvLayout, ImmAnyOrigin, Engine=Engine],
 ) where (Engine.element_size == 1):
     var global_i = block_dim.x * block_idx.x + thread_idx.x
     var local_i = thread_idx.x
-    var shared_a = stack_allocation[dtype=dtype, address_space=.SHARED](
+    var shared_a = stack_allocation[dtype=dtype, address_space=.shared](
         row_major[SIZE]()
     )
-    var shared_b = stack_allocation[dtype=dtype, address_space=.SHARED](
+    var shared_b = stack_allocation[dtype=dtype, address_space=.shared](
         row_major[CONV]()
     )
     if global_i &lt; SIZE:

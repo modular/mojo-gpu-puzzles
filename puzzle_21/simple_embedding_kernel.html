@@ -259,10 +259,10 @@ dimensions</li>
 ](
     output: TileTensor[mut=True, dtype, OutLayout, MutAnyOrigin, Engine=Engine],
     indices: TileTensor[
-        mut=True, .int32, IndicesLayout, MutAnyOrigin, Engine=Engine
+        mut=False, .int32, IndicesLayout, ImmAnyOrigin, Engine=Engine
     ],
     weights: TileTensor[
-        mut=True, dtype, WeightsLayout, MutAnyOrigin, Engine=Engine
+        mut=False, dtype, WeightsLayout, ImmAnyOrigin, Engine=Engine
     ],
 ) where (Engine.element_size == 1):
     """
@@ -342,10 +342,10 @@ to embedding dimension</li>
 ](
     output: TileTensor[mut=True, dtype, OutLayout, MutAnyOrigin, Engine=Engine],
     indices: TileTensor[
-        mut=True, .int32, IndicesLayout, MutAnyOrigin, Engine=Engine
+        mut=False, .int32, IndicesLayout, ImmAnyOrigin, Engine=Engine
     ],
     weights: TileTensor[
-        mut=True, dtype, WeightsLayout, MutAnyOrigin, Engine=Engine
+        mut=False, dtype, WeightsLayout, ImmAnyOrigin, Engine=Engine
     ],
 ) where (Engine.element_size == 1):
     """
@@ -405,34 +405,47 @@ registration pattern is the same as MAX custom ops explained in
 <p>This operation registers the optimized 1D embedding kernel as <code>"embedding"</code>:</p>
 <pre><code class="language-mojo">import extensibility
 
-from extensibility import InputTensor, OutputTensor
+from extensibility import Input, Output, Tensor, TileTensorable
 
 
 @extensibility.register("embedding")
 struct EmbeddingCustomOp:
     @staticmethod
     def execute[
-        target: StaticString,
         batch_size: Int,
         seq_len: Int,
         vocab_size: Int,
         embed_dim: Int,
     ](
-        output: OutputTensor[
-            dtype=DType.float32, rank=3, static_spec=_
-        ],  # [batch_size, seq_len, embed_dim]
-        indices: InputTensor[
-            dtype=DType.int32, rank=2, static_spec=_
-        ],  # [batch_size, seq_len]
-        weights: InputTensor[
-            dtype=output.dtype, rank=2, static_spec=_
-        ],  # [vocab_size, embed_dim]
+        output: Some[Output &amp; Tensor],  # [batch_size, seq_len, embed_dim]
+        indices: Some[Input &amp; Tensor],  # [batch_size, seq_len]
+        weights: Some[Input &amp; Tensor],  # [vocab_size, embed_dim]
         ctx: DeviceContext,
     ) raises:
-        var output_tensor = output.to_tile_tensor().as_unsafe_any_origin()
-        var indices_tensor = indices.to_tile_tensor().as_unsafe_any_origin()
-        var weights_tensor = weights.to_tile_tensor().as_unsafe_any_origin()
-        comptime if target == "gpu":
+        # Dense arguments can be viewed as TileTensors over their storage.
+        comptime assert conforms_to(type_of(output), TileTensorable)
+        comptime assert conforms_to(type_of(indices), TileTensorable)
+        comptime assert conforms_to(type_of(weights), TileTensorable)
+        comptime assert type_of(output).rank == 3, "output must be a 3D tensor"
+        comptime assert (
+            type_of(indices).rank == 2
+        ), "indices must be a 2D tensor"
+        comptime assert (
+            type_of(weights).rank == 2
+        ), "weights must be a 2D tensor"
+        var output_tensor = TileTensor(
+            ptr=output.to_tile_tensor[.float32]().unsafe_ptr(),
+            layout=row_major[batch_size, seq_len, embed_dim](),
+        ).as_unsafe_any_origin()
+        var indices_tensor = TileTensor(
+            ptr=indices.to_tile_tensor[.int32]().as_imm().unsafe_ptr(),
+            layout=row_major[batch_size, seq_len](),
+        ).as_unsafe_any_origin()
+        var weights_tensor = TileTensor(
+            ptr=weights.to_tile_tensor[.float32]().as_imm().unsafe_ptr(),
+            layout=row_major[vocab_size, embed_dim](),
+        ).as_unsafe_any_origin()
+        comptime if ctx.target.is_gpu():
             var gpu_ctx = ctx
 
             # Calculate 1D grid dimensions (matching kernel's flat indexing)
@@ -449,7 +462,7 @@ struct EmbeddingCustomOp:
                 indices_tensor.LayoutType,
                 weights_tensor.LayoutType,
                 output_tensor.Engine,
-                output.dtype,
+                .float32,
             ]
 
             var compiled_kernel = gpu_ctx.compile_function[kernel]()
@@ -463,7 +476,7 @@ struct EmbeddingCustomOp:
                 block_dim=(THREADS_PER_BLOCK,),
             )
 
-        elif target == "cpu":
+        elif ctx.target.is_cpu():
             for batch in range(batch_size):
                 for seq in range(seq_len):
                     var token_idx_val = Int(indices_tensor[batch, seq])
@@ -473,7 +486,7 @@ struct EmbeddingCustomOp:
                                 Coord(batch, seq, emb)
                             ] = weights_tensor[token_idx_val, emb]
         else:
-            raise Error("Unsupported target: " + target)
+            raise Error("Unsupported target: " + ctx.target.device_kind_label())
 
 
 </code></pre>
@@ -494,27 +507,40 @@ parameters for optimal performance</li>
 struct Embedding2DCustomOp:
     @staticmethod
     def execute[
-        target: StaticString,
         batch_size: Int,
         seq_len: Int,
         vocab_size: Int,
         embed_dim: Int,
     ](
-        output: OutputTensor[
-            dtype=DType.float32, rank=3, static_spec=_
-        ],  # [batch_size, seq_len, embed_dim]
-        indices: InputTensor[
-            dtype=DType.int32, rank=2, static_spec=_
-        ],  # [batch_size, seq_len]
-        weights: InputTensor[
-            dtype=output.dtype, rank=2, static_spec=_
-        ],  # [vocab_size, embed_dim]
+        output: Some[Output &amp; Tensor],  # [batch_size, seq_len, embed_dim]
+        indices: Some[Input &amp; Tensor],  # [batch_size, seq_len]
+        weights: Some[Input &amp; Tensor],  # [vocab_size, embed_dim]
         ctx: DeviceContext,
     ) raises:
-        var output_tensor = output.to_tile_tensor().as_unsafe_any_origin()
-        var indices_tensor = indices.to_tile_tensor().as_unsafe_any_origin()
-        var weights_tensor = weights.to_tile_tensor().as_unsafe_any_origin()
-        comptime if target == "gpu":
+        # Dense arguments can be viewed as TileTensors over their storage.
+        comptime assert conforms_to(type_of(output), TileTensorable)
+        comptime assert conforms_to(type_of(indices), TileTensorable)
+        comptime assert conforms_to(type_of(weights), TileTensorable)
+        comptime assert type_of(output).rank == 3, "output must be a 3D tensor"
+        comptime assert (
+            type_of(indices).rank == 2
+        ), "indices must be a 2D tensor"
+        comptime assert (
+            type_of(weights).rank == 2
+        ), "weights must be a 2D tensor"
+        var output_tensor = TileTensor(
+            ptr=output.to_tile_tensor[.float32]().unsafe_ptr(),
+            layout=row_major[batch_size, seq_len, embed_dim](),
+        ).as_unsafe_any_origin()
+        var indices_tensor = TileTensor(
+            ptr=indices.to_tile_tensor[.int32]().as_imm().unsafe_ptr(),
+            layout=row_major[batch_size, seq_len](),
+        ).as_unsafe_any_origin()
+        var weights_tensor = TileTensor(
+            ptr=weights.to_tile_tensor[.float32]().as_imm().unsafe_ptr(),
+            layout=row_major[vocab_size, embed_dim](),
+        ).as_unsafe_any_origin()
+        comptime if ctx.target.is_gpu():
             var gpu_ctx = ctx
 
             # Calculate 2D grid dimensions for non-coalesced access
@@ -534,7 +560,7 @@ struct Embedding2DCustomOp:
                 indices_tensor.LayoutType,
                 weights_tensor.LayoutType,
                 output_tensor.Engine,
-                output.dtype,
+                .float32,
             ]
 
             var compiled_kernel = gpu_ctx.compile_function[kernel]()
@@ -548,7 +574,7 @@ struct Embedding2DCustomOp:
                 block_dim=(BLOCK_X, BLOCK_Y),
             )
 
-        elif target == "cpu":
+        elif ctx.target.is_cpu():
             # Same CPU fallback as 1D version
             for batch in range(batch_size):
                 for seq in range(seq_len):
@@ -559,7 +585,7 @@ struct Embedding2DCustomOp:
                                 Coord(batch, seq, emb)
                             ] = weights_tensor[token_idx_val, emb]
         else:
-            raise Error("Unsupported target: " + target)
+            raise Error("Unsupported target: " + ctx.target.device_kind_label())
 
 
 </code></pre>
@@ -708,10 +734,10 @@ operations for both kernels:</p>
 ](
     output: TileTensor[mut=True, dtype, OutLayout, MutAnyOrigin, Engine=Engine],
     indices: TileTensor[
-        mut=True, .int32, IndicesLayout, MutAnyOrigin, Engine=Engine
+        mut=False, .int32, IndicesLayout, ImmAnyOrigin, Engine=Engine
     ],
     weights: TileTensor[
-        mut=True, dtype, WeightsLayout, MutAnyOrigin, Engine=Engine
+        mut=False, dtype, WeightsLayout, ImmAnyOrigin, Engine=Engine
     ],
 ) where (Engine.element_size == 1):
     """
@@ -762,10 +788,10 @@ operations for both kernels:</p>
 ](
     output: TileTensor[mut=True, dtype, OutLayout, MutAnyOrigin, Engine=Engine],
     indices: TileTensor[
-        mut=True, .int32, IndicesLayout, MutAnyOrigin, Engine=Engine
+        mut=False, .int32, IndicesLayout, ImmAnyOrigin, Engine=Engine
     ],
     weights: TileTensor[
-        mut=True, dtype, WeightsLayout, MutAnyOrigin, Engine=Engine
+        mut=False, dtype, WeightsLayout, ImmAnyOrigin, Engine=Engine
     ],
 ) where (Engine.element_size == 1):
     """

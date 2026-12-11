@@ -281,14 +281,14 @@ def add_10_shared_tile_tensor[
     output: TileTensor[
         mut=True, dtype, LayoutType, MutAnyOrigin, Engine=Engine
     ],
-    a: TileTensor[mut=False, dtype, LayoutType, ImmutAnyOrigin, Engine=Engine],
+    a: TileTensor[mut=False, dtype, LayoutType, ImmAnyOrigin, Engine=Engine],
     size_dev: Int32,
 ) where (Engine.element_size == 1):
     var size = Int(size_dev)
     # Allocate shared memory. Unlike most kernel variables, which are private to
-    # each thread, shared memory (`AddressSpace.SHARED`) is scoped per-block.
+    # each thread, shared memory (`AddressSpace.shared`) is scoped per-block.
     # So, each thread in a block can use the same "scratchpad" to store data.
-    var shared = stack_allocation[dtype=dtype, address_space=.SHARED](
+    var shared = stack_allocation[dtype=dtype, address_space=.shared](
         row_major[TPB]()
     )
 
@@ -360,14 +360,14 @@ expected: HostBuffer([11.0, 11.0, 11.0, 11.0, 11.0, 11.0, 11.0, 11.0])
     output: TileTensor[
         mut=True, dtype, LayoutType, MutAnyOrigin, Engine=Engine
     ],
-    a: TileTensor[mut=False, dtype, LayoutType, ImmutAnyOrigin, Engine=Engine],
+    a: TileTensor[mut=False, dtype, LayoutType, ImmAnyOrigin, Engine=Engine],
     size_dev: Int32,
 ) where (Engine.element_size == 1):
     var size = Int(size_dev)
     # Allocate shared memory. Unlike most kernel variables, which are private to
-    # each thread, shared memory (`AddressSpace.SHARED`) is scoped per-block.
+    # each thread, shared memory (`AddressSpace.shared`) is scoped per-block.
     # So, each thread in a block can use the same "scratchpad" to store data.
-    var shared = stack_allocation[dtype=dtype, address_space=.SHARED](
+    var shared = stack_allocation[dtype=dtype, address_space=.shared](
         row_major[TPB]()
     )
 
@@ -442,7 +442,7 @@ for the synchronization every cooperative pattern needs</p>
 <p>Shared memory allocation:</p>
 <pre><code class="language-txt"># Clean TileTensor API with address_space
 var shared = stack_allocation[
-    dtype=dtype, address_space=AddressSpace.SHARED
+    dtype=dtype, address_space=AddressSpace.shared
 ](row_major[TPB]())
 </code></pre>
 </li>

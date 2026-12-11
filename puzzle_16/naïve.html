@@ -255,8 +255,8 @@ and compute dot products in parallel.</p>
     output: TileTensor[
         mut=True, dtype, LayoutType, MutAnyOrigin, Engine=Engine
     ],
-    a: TileTensor[mut=False, dtype, LayoutType, ImmutAnyOrigin, Engine=Engine],
-    b: TileTensor[mut=False, dtype, LayoutType, ImmutAnyOrigin, Engine=Engine],
+    a: TileTensor[mut=False, dtype, LayoutType, ImmAnyOrigin, Engine=Engine],
+    b: TileTensor[mut=False, dtype, LayoutType, ImmAnyOrigin, Engine=Engine],
 ) where (Engine.element_size == 1):
     var row = block_dim.y * block_idx.y + thread_idx.y
     var col = block_dim.x * block_idx.x + thread_idx.x
@@ -316,8 +316,8 @@ expected: HostBuffer([4.0, 6.0, 12.0, 22.0])
     output: TileTensor[
         mut=True, dtype, LayoutType, MutAnyOrigin, Engine=Engine
     ],
-    a: TileTensor[mut=False, dtype, LayoutType, ImmutAnyOrigin, Engine=Engine],
-    b: TileTensor[mut=False, dtype, LayoutType, ImmutAnyOrigin, Engine=Engine],
+    a: TileTensor[mut=False, dtype, LayoutType, ImmAnyOrigin, Engine=Engine],
+    b: TileTensor[mut=False, dtype, LayoutType, ImmAnyOrigin, Engine=Engine],
 ) where (Engine.element_size == 1):
     var row = block_dim.y * block_idx.y + thread_idx.y
     var col = block_dim.x * block_idx.x + thread_idx.x

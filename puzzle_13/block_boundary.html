@@ -248,8 +248,8 @@ TileTensor <code>output</code>.</p>
     output: TileTensor[
         mut=True, dtype, Out2Layout, MutAnyOrigin, Engine=Engine
     ],
-    a: TileTensor[mut=False, dtype, In2Layout, ImmutAnyOrigin, Engine=Engine],
-    b: TileTensor[mut=False, dtype, Conv2Layout, ImmutAnyOrigin, Engine=Engine],
+    a: TileTensor[mut=False, dtype, In2Layout, ImmAnyOrigin, Engine=Engine],
+    b: TileTensor[mut=False, dtype, Conv2Layout, ImmAnyOrigin, Engine=Engine],
 ) where (Engine.element_size == 1):
     var global_i = block_dim.x * block_idx.x + thread_idx.x
     var local_i = thread_idx.x
@@ -263,7 +263,7 @@ TileTensor <code>output</code>.</p>
 <div class="solution-tips">
 <ol>
 <li>Use
-<code>stack_allocation[dtype=dtype, address_space=AddressSpace.SHARED](row_major[TPB + CONV_2 - 1]())</code>
+<code>stack_allocation[dtype=dtype, address_space=AddressSpace.shared](row_major[TPB + CONV_2 - 1]())</code>
 for shared memory</li>
 <li>Load main data: <code>shared_a[local_i] = rebind[Scalar[dtype]](a[global_i])</code></li>
 <li>Load boundary: <code>if local_i &lt; CONV_2 - 1</code> handle next block data</li>
@@ -311,16 +311,16 @@ expected: HostBuffer([14.0, 20.0, 26.0, 32.0, 38.0, 44.0, 50.0, 56.0, 62.0, 68.0
     output: TileTensor[
         mut=True, dtype, Out2Layout, MutAnyOrigin, Engine=Engine
     ],
-    a: TileTensor[mut=False, dtype, In2Layout, ImmutAnyOrigin, Engine=Engine],
-    b: TileTensor[mut=False, dtype, Conv2Layout, ImmutAnyOrigin, Engine=Engine],
+    a: TileTensor[mut=False, dtype, In2Layout, ImmAnyOrigin, Engine=Engine],
+    b: TileTensor[mut=False, dtype, Conv2Layout, ImmAnyOrigin, Engine=Engine],
 ) where (Engine.element_size == 1):
     var global_i = block_dim.x * block_idx.x + thread_idx.x
     var local_i = thread_idx.x
     # first: need to account for padding
-    var shared_a = stack_allocation[dtype=dtype, address_space=.SHARED](
+    var shared_a = stack_allocation[dtype=dtype, address_space=.shared](
         row_major[TPB + CONV_2 - 1]()
     )
-    var shared_b = stack_allocation[dtype=dtype, address_space=.SHARED](
+    var shared_b = stack_allocation[dtype=dtype, address_space=.shared](
         row_major[CONV_2]()
     )
     if global_i &lt; SIZE_2:
@@ -377,8 +377,8 @@ Size calculation:
 <li>
 <p><strong>Shared Memory Allocation</strong>:</p>
 <pre><code class="language-mojo"># First: account for padding needed for convolution window
-var shared_a = stack_allocation[dtype=dtype, address_space=AddressSpace.SHARED](row_major[TPB + CONV_2 - 1]())
-var shared_b = stack_allocation[dtype=dtype, address_space=AddressSpace.SHARED](row_major[CONV_2]())
+var shared_a = stack_allocation[dtype=dtype, address_space=AddressSpace.shared](row_major[TPB + CONV_2 - 1]())
+var shared_b = stack_allocation[dtype=dtype, address_space=AddressSpace.shared](row_major[CONV_2]())
 </code></pre>
 <p>This allocation pattern ensures we have enough space for both the block’s
 data and the overlap region.</p>

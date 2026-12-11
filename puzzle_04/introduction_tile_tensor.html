@@ -263,7 +263,7 @@ understanding all the details now - we’ll cover each feature thoroughly in
 upcoming puzzles.</p>
 <h3 id="basic-usage-example"><a class="header" href="#basic-usage-example">Basic usage example</a></h3>
 <pre><code class="language-mojo">from layout import TileTensor
-from layout.tile_layout import row_major
+from layout.layout import row_major
 
 # Define layout
 comptime HEIGHT = 2
@@ -301,7 +301,7 @@ of TileTensor:</p>
 # ===----------------------------------------------------------------------=== #
 from max.gpu.host import DeviceContext
 from layout import TileTensor
-from layout.tile_layout import row_major
+from layout.layout import row_major
 
 comptime HEIGHT = 2
 comptime WIDTH = 3

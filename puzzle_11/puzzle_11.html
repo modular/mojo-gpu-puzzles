@@ -257,7 +257,7 @@ maintaining efficient window-based operations.</p>
 <p>Notes:</p>
 <ul>
 <li><strong>TileTensor allocation</strong>: Use
-<code>stack_allocation[dtype=dtype, address_space=AddressSpace.SHARED](row_major[TPB]())</code></li>
+<code>stack_allocation[dtype=dtype, address_space=AddressSpace.shared](row_major[TPB]())</code></li>
 <li><strong>Window access</strong>: Natural indexing for 3-element windows</li>
 <li><strong>Edge handling</strong>: Special cases for first two positions</li>
 <li><strong>Memory pattern</strong>: One shared memory load per thread</li>
@@ -278,12 +278,12 @@ def pooling[
     output: TileTensor[
         mut=True, dtype, LayoutType, MutAnyOrigin, Engine=Engine
     ],
-    a: TileTensor[mut=False, dtype, LayoutType, ImmutAnyOrigin, Engine=Engine],
+    a: TileTensor[mut=False, dtype, LayoutType, ImmAnyOrigin, Engine=Engine],
     size_dev: Int32,
 ) where (Engine.element_size == 1):
     var size = Int(size_dev)
     # Allocate shared memory using stack_allocation
-    var shared = stack_allocation[dtype=dtype, address_space=.SHARED](
+    var shared = stack_allocation[dtype=dtype, address_space=.shared](
         row_major[TPB]()
     )
 
@@ -345,12 +345,12 @@ expected: HostBuffer([0.0, 1.0, 3.0, 6.0, 9.0, 12.0, 15.0, 18.0])
     output: TileTensor[
         mut=True, dtype, LayoutType, MutAnyOrigin, Engine=Engine
     ],
-    a: TileTensor[mut=False, dtype, LayoutType, ImmutAnyOrigin, Engine=Engine],
+    a: TileTensor[mut=False, dtype, LayoutType, ImmAnyOrigin, Engine=Engine],
     size_dev: Int32,
 ) where (Engine.element_size == 1):
     var size = Int(size_dev)
     # Allocate shared memory using stack_allocation
-    var shared = stack_allocation[dtype=dtype, address_space=.SHARED](
+    var shared = stack_allocation[dtype=dtype, address_space=.shared](
         row_major[TPB]()
     )
 
@@ -386,7 +386,7 @@ steps:</p>
 <ul>
 <li>
 <p>TileTensor creates block-local storage with address_space:</p>
-<pre><code class="language-txt">shared = stack_allocation[dtype=dtype, address_space=AddressSpace.SHARED](row_major[TPB]())
+<pre><code class="language-txt">shared = stack_allocation[dtype=dtype, address_space=AddressSpace.shared](row_major[TPB]())
 </code></pre>
 </li>
 <li>

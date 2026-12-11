@@ -265,15 +265,15 @@ required shared memory, barriers, and tree reduction:</p>
     Engine: TensorEngine,
 ](
     output: TileTensor[mut=True, dtype, OutLayout, MutAnyOrigin, Engine=Engine],
-    a: TileTensor[mut=False, dtype, InLayout, ImmutAnyOrigin, Engine=Engine],
-    b: TileTensor[mut=False, dtype, InLayout, ImmutAnyOrigin, Engine=Engine],
+    a: TileTensor[mut=False, dtype, InLayout, ImmAnyOrigin, Engine=Engine],
+    b: TileTensor[mut=False, dtype, InLayout, ImmAnyOrigin, Engine=Engine],
     size_dev: Int32,
 ) where (Engine.element_size == 1):
     """Traditional dot product using shared memory + barriers + tree reduction.
     Educational but complex - shows the manual coordination needed."""
 
     var size = Int(size_dev)
-    var shared = stack_allocation[dtype=dtype, address_space=.SHARED](
+    var shared = stack_allocation[dtype=dtype, address_space=.shared](
         row_major[tpb]()
     )
     var global_i = block_dim.x * block_idx.x + thread_idx.x
@@ -393,8 +393,8 @@ the complex shared memory + barriers approach to coordinate between warps.</p>
     Engine: TensorEngine,
 ](
     output: TileTensor[mut=True, dtype, OutLayout, MutAnyOrigin, Engine=Engine],
-    a: TileTensor[mut=False, dtype, InLayout, ImmutAnyOrigin, Engine=Engine],
-    b: TileTensor[mut=False, dtype, InLayout, ImmutAnyOrigin, Engine=Engine],
+    a: TileTensor[mut=False, dtype, InLayout, ImmAnyOrigin, Engine=Engine],
+    b: TileTensor[mut=False, dtype, InLayout, ImmAnyOrigin, Engine=Engine],
     size_dev: Int32,
 ) where (Engine.element_size == 1):
     """Dot product using block.sum() - convenience function like warp.sum()!
@@ -483,8 +483,8 @@ values. You’ll need to extract the scalar value for arithmetic operations.</p>
     Engine: TensorEngine,
 ](
     output: TileTensor[mut=True, dtype, OutLayout, MutAnyOrigin, Engine=Engine],
-    a: TileTensor[mut=False, dtype, InLayout, ImmutAnyOrigin, Engine=Engine],
-    b: TileTensor[mut=False, dtype, InLayout, ImmutAnyOrigin, Engine=Engine],
+    a: TileTensor[mut=False, dtype, InLayout, ImmAnyOrigin, Engine=Engine],
+    b: TileTensor[mut=False, dtype, InLayout, ImmAnyOrigin, Engine=Engine],
     size_dev: Int32,
 ) where (Engine.element_size == 1):
     """Dot product using block.sum() - convenience function like warp.sum()!

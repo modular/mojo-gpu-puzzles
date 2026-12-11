@@ -255,18 +255,18 @@ def conv1d_kernel[
     dtype: DType = .float32,
 ](
     output: TileTensor[mut=True, dtype, OutLayout, MutAnyOrigin, Engine=Engine],
-    input: TileTensor[mut=True, dtype, InLayout, MutAnyOrigin, Engine=Engine],
+    input: TileTensor[mut=False, dtype, InLayout, ImmAnyOrigin, Engine=Engine],
     kernel: TileTensor[
-        mut=True, dtype, ConvLayout, MutAnyOrigin, Engine=Engine
+        mut=False, dtype, ConvLayout, ImmAnyOrigin, Engine=Engine
     ],
 ) where (Engine.element_size == 1):
     var global_i = block_dim.x * block_idx.x + thread_idx.x
     var local_i = thread_idx.x
     # first: need to account for padding
-    var shared_a = stack_allocation[dtype=dtype, address_space=.SHARED](
+    var shared_a = stack_allocation[dtype=dtype, address_space=.shared](
         row_major[TPB + conv_size - 1]()
     )
-    var shared_b = stack_allocation[dtype=dtype, address_space=.SHARED](
+    var shared_b = stack_allocation[dtype=dtype, address_space=.shared](
         row_major[conv_size]()
     )
     if global_i &lt; input_size:
@@ -324,7 +324,7 @@ Python’s rich ecosystem and Mojo’s powerful GPU performance.</p>
 <code>conv1d.mojo</code>:</p>
 <pre><code class="language-mojo">import extensibility
 
-from extensibility import InputTensor, OutputTensor
+from extensibility import Input, Output, Tensor, TileTensorable
 from max.gpu.host import DeviceBuffer
 
 
@@ -332,28 +332,42 @@ from max.gpu.host import DeviceBuffer
 struct Conv1DCustomOp:
     @staticmethod
     def execute[
-        # The kind of device this will be run on: "cpu" or "gpu"
-        target: StaticString,
         input_size: Int,
         conv_size: Int,
         dtype: DType = .float32,
     ](
-        output: OutputTensor[dtype=dtype, rank=1, static_spec=_],
-        input: InputTensor[dtype=dtype, rank=output.rank, static_spec=_],
-        kernel: InputTensor[dtype=dtype, rank=output.rank, static_spec=_],
+        output: Some[Output &amp; Tensor],
+        input: Some[Input &amp; Tensor],
+        kernel: Some[Input &amp; Tensor],
         # the context is needed for some GPU calls
         ctx: DeviceContext,
     ) raises:
-        var output_tensor = output.to_tile_tensor().as_unsafe_any_origin()
-        var input_tensor = input.to_tile_tensor().as_unsafe_any_origin()
-        var kernel_tensor = kernel.to_tile_tensor().as_unsafe_any_origin()
-        comptime if target == "gpu":
+        # Dense arguments can be viewed as TileTensors over their storage.
+        comptime assert conforms_to(type_of(output), TileTensorable)
+        comptime assert conforms_to(type_of(input), TileTensorable)
+        comptime assert conforms_to(type_of(kernel), TileTensorable)
+        comptime assert type_of(output).rank == 1, "output must be a 1D tensor"
+        comptime assert type_of(input).rank == 1, "input must be a 1D tensor"
+        comptime assert type_of(kernel).rank == 1, "kernel must be a 1D tensor"
+        var output_tensor = TileTensor(
+            ptr=output.to_tile_tensor[dtype]().unsafe_ptr(),
+            layout=row_major[input_size](),
+        ).as_unsafe_any_origin()
+        var input_tensor = TileTensor(
+            ptr=input.to_tile_tensor[dtype]().as_imm().unsafe_ptr(),
+            layout=row_major[input_size](),
+        ).as_unsafe_any_origin()
+        var kernel_tensor = TileTensor(
+            ptr=kernel.to_tile_tensor[dtype]().as_imm().unsafe_ptr(),
+            layout=row_major[conv_size](),
+        ).as_unsafe_any_origin()
+        comptime if ctx.target.is_gpu():
             var gpu_ctx = ctx
             # making sure the output tensor is zeroed out before the kernel is called
             gpu_ctx.enqueue_memset(
-                DeviceBuffer[output_tensor.dtype](
+                DeviceBuffer[dtype](
                     gpu_ctx,
-                    output.unsafe_ptr(),
+                    output_tensor.unsafe_ptr(),
                     input_size,
                     owning=False,
                 ),
@@ -362,11 +376,11 @@ struct Conv1DCustomOp:
 
             # FILL ME IN with 2 lines calling our conv1d_kernel
 
-        elif target == "cpu":
+        elif ctx.target.is_cpu():
             # we can fallback to CPU
             pass
         else:
-            raise Error("Unsupported target: " + target)
+            raise Error("Unsupported target: " + ctx.target.device_kind_label())
 
 
 </code></pre>
@@ -463,12 +477,12 @@ class="filename">problems/p17/p17.py</a>)</strong>:</p>
 <p><strong>Graph building</strong>:</p>
 <ul>
 <li>Defines input and output tensor types with
-<a href="https://max.modular.com/api/python/graph/type/#max.graph.type.TensorType">TensorType</a></li>
+<a href="https://max.modular.com/api/python/generated/max.graph.TensorType/#max.graph.TensorType">TensorType</a></li>
 <li>Specifies parameters for our operation via <code>parameters={...}</code></li>
 <li>Creates a computation graph with
-<a href="https://max.modular.com/api/python/graph/Graph"><code>Graph("conv_1d_graph", ...)</code></a></li>
+<a href="https://max.modular.com/api/python/generated/max.graph.Graph/#max.graph.Graph"><code>Graph("conv_1d_graph", ...)</code></a></li>
 <li>Calls our operation using
-<a href="https://max.modular.com/api/python/graph/ops#custom"><code>ops.custom(name="conv1d", ...)</code></a></li>
+<a href="https://max.modular.com/api/python/graph.ops/#max.graph.ops.custom"><code>ops.custom(name="conv1d", ...)</code></a></li>
 </ul>
 </li>
 <li>
@@ -500,42 +514,49 @@ context)</li>
 <pre><code class="language-mojo">@extensibility.register("conv1d")
 struct Conv1DCustomOp:
     @staticmethod
-    def execute[target: StaticString, input_size: Int, conv_size: Int, dtype: DType = .float32](
-        output: OutputTensor[dtype=dtype, rank=1, static_spec=_],
-        input: InputTensor[dtype=dtype, rank=output.rank, static_spec=_],
-        kernel: InputTensor[dtype=dtype, rank=output.rank, static_spec=_],
+    def execute[input_size: Int, conv_size: Int, dtype: DType = .float32](
+        output: Some[Output &amp; Tensor],
+        input: Some[Input &amp; Tensor],
+        kernel: Some[Input &amp; Tensor],
         ctx: DeviceContext,
     ) raises:
         # Implementation
 </code></pre>
 <ul>
-<li><code>target</code> indicates the device type (“gpu” or “cpu”)</li>
-<li><code>input_size</code> and <code>conv_size</code> are parameters passed from Python</li>
-<li>Tensor types ensure correct shape and type checking</li>
+<li><code>input_size</code>, <code>conv_size</code>, and <code>dtype</code> are parameters passed from Python</li>
+<li><code>Some[Output &amp; Tensor]</code> and <code>Some[Input &amp; Tensor]</code> accept whatever tensor
+argument MAX Graph passes in: <code>Output</code> and <code>Input</code> mark which way the data
+flows, and <code>Tensor</code> gives access to the dtype, rank, and shape</li>
 <li><code>raises</code> is the effect annotation, marking that <code>execute</code> can propagate
 errors</li>
 </ul>
 </li>
 <li>
 <p><strong>Tensor Conversion</strong>:</p>
-<pre><code class="language-mojo">comptime out_layout_val = row_major[input_size]()
-comptime OutLayout = type_of(out_layout_val)
-
-var output_tensor = TileTensor[mut=True, dtype, OutLayout, MutAnyOrigin](
-    output.unsafe_ptr(), out_layout_val
-)
-var input_tensor = TileTensor[mut=True, dtype, OutLayout, MutAnyOrigin](
-    input.unsafe_ptr(), out_layout_val
-)
+<pre><code class="language-mojo">comptime assert conforms_to(type_of(output), TileTensorable)
+var output_tensor = TileTensor(
+    ptr=output.to_tile_tensor[dtype]().ptr,
+    layout=row_major[input_size](),
+).as_unsafe_any_origin()
+var input_tensor = TileTensor(
+    ptr=input.to_tile_tensor[dtype]().as_imm().ptr,
+    layout=row_major[input_size](),
+).as_unsafe_any_origin()
 </code></pre>
-<p>The layouts are constructed from the op’s compile-time parameters and the
-tensors are built from raw pointers—they are not extracted from the
-<code>OutputTensor</code>/<code>InputTensor</code> arguments.</p>
 <ul>
-<li>MAX Graph tensors are wrapped as Mojo TileTensors over the same memory</li>
-<li>This allows our kernel to work with them directly</li>
-<li>Because the layouts are compile-time values, the kernel’s indexing
-arithmetic is resolved statically</li>
+<li>The <code>comptime assert conforms_to(..., TileTensorable)</code> line checks that
+the argument is a dense tensor, which can be viewed as a <code>TileTensor</code></li>
+<li><code>to_tile_tensor[dtype]()</code> returns that view over the MAX Graph memory.
+The <code>dtype</code> parameter restates the argument’s element type and fails to
+compile if they differ</li>
+<li><code>.as_imm()</code> makes the input views read-only, matching the kernel’s
+<code>mut=False</code> parameters</li>
+<li>We take the view’s pointer and wrap it in a <code>TileTensor</code> whose layout
+comes from the op’s compile-time parameters, so every tensor passed to
+the kernel shares the same <code>Engine</code> and the kernel’s indexing arithmetic
+is resolved statically</li>
+<li><code>.as_unsafe_any_origin()</code> matches the <code>MutAnyOrigin</code> and <code>ImmAnyOrigin</code>
+origins in the kernel signature</li>
 </ul>
 </li>
 <li>
@@ -557,10 +578,10 @@ functions to create efficient, type-safe, accelerated operations.</p>
 </details>
 <h2 id="understanding-max-graph-custom-ops"><a class="header" href="#understanding-max-graph-custom-ops">Understanding MAX Graph custom ops</a></h2>
 <blockquote>
-<p>Check out the follow tutorials for more details:</p>
+<p>Check out these for more details:</p>
 <ul>
-<li><a href="https://max.modular.com/tutorials/get-started-with-max-graph-in-python/">Get started with MAX Graph in Python</a></li>
-<li><a href="https://max.modular.com/tutorials/build-custom-ops/">MAX Graph custom op for GPUs</a></li>
+<li><a href="https://max.modular.com/develop/graph/">Graph overview</a></li>
+<li><a href="https://max.modular.com/develop/custom-ops/">Intro to custom ops</a></li>
 </ul>
 </blockquote>
 <h3 id="custom-op-registration"><a class="header" href="#custom-op-registration">Custom op registration</a></h3>
@@ -570,9 +591,9 @@ and the associated structure:</p>
 struct Conv1DCustomOp:
     @staticmethod
     def execute[...](
-        output: OutputTensor[dtype=dtype, rank=1, static_spec=_],
-        input: InputTensor[dtype=dtype, rank=output.rank, static_spec=_],
-        kernel: InputTensor[dtype=dtype, rank=output.rank, static_spec=_],
+        output: Some[Output &amp; Tensor],
+        input: Some[Input &amp; Tensor],
+        kernel: Some[Input &amp; Tensor],
         ctx: DeviceContext,
     ) raises:
         # Implementation here
@@ -582,13 +603,13 @@ struct Conv1DCustomOp:
 <li>The <strong>name</strong> passed to the decorator (<code>"conv1d"</code>) is what Python code will use
 to call this operation</li>
 <li>The <strong>struct</strong> must have an <code>execute</code> method with the correct signature</li>
-<li><strong>OutputTensor</strong> and <strong>InputTensor</strong> types define the interface for Python
-data</li>
+<li>The <strong>Output</strong> and <strong>Input</strong> traits mark which arguments the operation
+writes and reads, and <strong>Tensor</strong> gives access to their dtype, rank, and shape</li>
 <li><strong>DeviceContext</strong> provides access to the execution environment</li>
 </ul>
 <h3 id="packaging-custom-ops"><a class="header" href="#packaging-custom-ops">Packaging custom ops</a></h3>
 <p>Before the custom operation can be used from Python, it needs to be packaged:</p>
-<pre><code class="language-bash">mojo package op -o op.mojoc
+<pre><code class="language-bash">mojo precompile op -o op.mojoc
 </code></pre>
 <p>This command:</p>
 <ol>
@@ -615,6 +636,7 @@ with Graph(
     # Use our custom operation by name
     output = ops.custom(
         name="conv1d",  # Must match the name in @extensibility.register
+        device=DeviceRef.from_device(device),
         values=[input_value, kernel_value],
         out_types=[...],
         parameters={

@@ -265,7 +265,7 @@ def prefix_sum_local_phase[
     output: TileTensor[
         mut=True, dtype, ExtendedLayout, MutAnyOrigin, Engine=Engine
     ],
-    a: TileTensor[mut=False, dtype, Layout2Type, ImmutAnyOrigin, Engine=Engine],
+    a: TileTensor[mut=False, dtype, Layout2Type, ImmAnyOrigin, Engine=Engine],
     size_dev: Int32,
 ) where (Engine.element_size == 1):
     var size = Int(size_dev)
@@ -410,13 +410,13 @@ def prefix_sum_local_phase[
     output: TileTensor[
         mut=True, dtype, ExtendedLayout, MutAnyOrigin, Engine=Engine
     ],
-    a: TileTensor[mut=False, dtype, Layout2Type, ImmutAnyOrigin, Engine=Engine],
+    a: TileTensor[mut=False, dtype, Layout2Type, ImmAnyOrigin, Engine=Engine],
     size_dev: Int32,
 ) where (Engine.element_size == 1):
     var size = Int(size_dev)
     var global_i = block_dim.x * block_idx.x + thread_idx.x
     var local_i = thread_idx.x
-    var shared = stack_allocation[dtype=dtype, address_space=.SHARED](
+    var shared = stack_allocation[dtype=dtype, address_space=.shared](
         row_major[TPB]()
     )
 

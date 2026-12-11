@@ -275,9 +275,9 @@ The focus is SIMD control inside a tile, not coordination across them.</p>
     Engine: TensorEngine,
 ](
     output: TileTensor[mut=True, dtype, LayoutT, MutAnyOrigin, Engine=Engine],
-    a: TileTensor[mut=False, dtype, LayoutT, ImmutAnyOrigin, Engine=Engine],
-    b: TileTensor[mut=False, dtype, LayoutT, ImmutAnyOrigin, Engine=Engine],
-    ctx: DeviceContext,
+    a: TileTensor[mut=False, dtype, LayoutT, ImmAnyOrigin, Engine=Engine],
+    b: TileTensor[mut=False, dtype, LayoutT, ImmAnyOrigin, Engine=Engine],
+    ctx: DeviceContext[],
 ) raises where (Engine.element_size == 1):
     # Each tile contains tile_size groups of simd_width elements
     comptime chunk_size = tile_size * simd_width
@@ -286,13 +286,13 @@ The focus is SIMD control inside a tile, not coordination across them.</p>
     def process_manual_vectorized_tiles[
         num_threads_per_tile: Int, alignment: Int = 1
     ](indices: Coord) {var} -&gt; None:
-        var tile_id = Int(indices[0].value())
+        var tile_id = Int(indices[0])
 
         # FILL IN (7 lines at most)
 
     # Number of tiles needed: each tile processes chunk_size elements
     var num_tiles = ceildiv(size, chunk_size)
-    elementwise[simd_width=num_threads_per_tile, target="gpu"](
+    elementwise[simd_width=num_threads_per_tile](
         process_manual_vectorized_tiles, Coord(num_tiles), ctx
     )
 
@@ -368,18 +368,19 @@ expected: HostBuffer([1.0, 5.0, 9.0, ..., 4085.0, 4089.0, 4093.0])
     Engine: TensorEngine,
 ](
     output: TileTensor[mut=True, dtype, LayoutT, MutAnyOrigin, Engine=Engine],
-    a: TileTensor[mut=False, dtype, LayoutT, ImmutAnyOrigin, Engine=Engine],
-    b: TileTensor[mut=False, dtype, LayoutT, ImmutAnyOrigin, Engine=Engine],
-    ctx: DeviceContext,
+    a: TileTensor[mut=False, dtype, LayoutT, ImmAnyOrigin, Engine=Engine],
+    b: TileTensor[mut=False, dtype, LayoutT, ImmAnyOrigin, Engine=Engine],
+    ctx: DeviceContext[],
 ) raises where (Engine.element_size == 1):
     # Each tile contains tile_size groups of simd_width elements
     comptime chunk_size = tile_size * simd_width
 
     @inline(.always)
+    @__allow_legacy_any_origin_fields
     def process_manual_vectorized_tiles[
         num_threads_per_tile: Int, alignment: Int = 1
     ](indices: Coord) {var} -&gt; None:
-        var tile_id = Int(indices[0].value())
+        var tile_id = Int(indices[0])
 
         comptime for i in range(tile_size):
             var global_start = tile_id * chunk_size + i * simd_width
@@ -391,7 +392,7 @@ expected: HostBuffer([1.0, 5.0, 9.0, ..., 4085.0, 4089.0, 4093.0])
 
     # Number of tiles needed: each tile processes chunk_size elements
     var num_tiles = ceildiv(size, chunk_size)
-    elementwise[simd_width=num_threads_per_tile, target="gpu"](
+    elementwise[simd_width=num_threads_per_tile](
         process_manual_vectorized_tiles, Coord(num_tiles), ctx
     )
 
@@ -462,16 +463,16 @@ assumes there isn’t one</li>
     Engine: TensorEngine,
 ](
     output: TileTensor[mut=True, dtype, LayoutT, MutAnyOrigin, Engine=Engine],
-    a: TileTensor[mut=False, dtype, LayoutT, ImmutAnyOrigin, Engine=Engine],
-    b: TileTensor[mut=False, dtype, LayoutT, ImmutAnyOrigin, Engine=Engine],
-    ctx: DeviceContext,
+    a: TileTensor[mut=False, dtype, LayoutT, ImmAnyOrigin, Engine=Engine],
+    b: TileTensor[mut=False, dtype, LayoutT, ImmAnyOrigin, Engine=Engine],
+    ctx: DeviceContext[],
 ) raises where (Engine.element_size == 1):
     # Each tile contains tile_size elements (not SIMD groups)
     @inline(.always)
     def process_tile_with_vectorize[
         num_threads_per_tile: Int, alignment: Int = 1
     ](indices: Coord) {var} -&gt; None:
-        var tile_id = Int(indices[0].value())
+        var tile_id = Int(indices[0])
         var tile_start = tile_id * tile_size
         var tile_end = min(tile_start + tile_size, size)
         var actual_tile_size = tile_end - tile_start
@@ -479,7 +480,7 @@ assumes there isn’t one</li>
         # FILL IN (9 lines at most)
 
     var num_tiles = ceildiv(size, tile_size)
-    elementwise[simd_width=num_threads_per_tile, target="gpu"](
+    elementwise[simd_width=num_threads_per_tile](
         process_tile_with_vectorize, Coord(num_tiles), ctx
     )
 
@@ -575,16 +576,17 @@ expected: HostBuffer([1.0, 5.0, 9.0, ..., 4085.0, 4089.0, 4093.0])
     Engine: TensorEngine,
 ](
     output: TileTensor[mut=True, dtype, LayoutT, MutAnyOrigin, Engine=Engine],
-    a: TileTensor[mut=False, dtype, LayoutT, ImmutAnyOrigin, Engine=Engine],
-    b: TileTensor[mut=False, dtype, LayoutT, ImmutAnyOrigin, Engine=Engine],
-    ctx: DeviceContext,
+    a: TileTensor[mut=False, dtype, LayoutT, ImmAnyOrigin, Engine=Engine],
+    b: TileTensor[mut=False, dtype, LayoutT, ImmAnyOrigin, Engine=Engine],
+    ctx: DeviceContext[],
 ) raises where (Engine.element_size == 1):
     # Each tile contains tile_size elements (not SIMD groups)
     @inline(.always)
+    @__allow_legacy_any_origin_fields
     def process_tile_with_vectorize[
         num_threads_per_tile: Int, alignment: Int = 1
     ](indices: Coord) {var} -&gt; None:
-        var tile_id = Int(indices[0].value())
+        var tile_id = Int(indices[0])
         var tile_start = tile_id * tile_size
         var tile_end = min(tile_start + tile_size, size)
         var actual_tile_size = tile_end - tile_start
@@ -603,7 +605,7 @@ expected: HostBuffer([1.0, 5.0, 9.0, ..., 4085.0, 4089.0, 4093.0])
         vectorize[simd_width](actual_tile_size, vectorized_add)
 
     var num_tiles = ceildiv(size, tile_size)
-    elementwise[simd_width=num_threads_per_tile, target="gpu"](
+    elementwise[simd_width=num_threads_per_tile](
         process_tile_with_vectorize, Coord(num_tiles), ctx
     )
 

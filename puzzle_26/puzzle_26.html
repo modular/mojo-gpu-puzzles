@@ -283,7 +283,7 @@ coordination code.</p>
 <h3 id="performance-transformation-example"><a class="header" href="#performance-transformation-example"><strong>Performance transformation example</strong></a></h3>
 <pre><code class="language-mojo"># Complex parallel reduction (traditional approach - from Puzzle 14):
 var shared = stack_allocation[
-    dtype=dtype, address_space=AddressSpace.SHARED
+    dtype=dtype, address_space=AddressSpace.shared
 ](row_major[WARP_SIZE]())
 shared[local_i] = input[global_i]
 barrier()

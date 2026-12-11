@@ -272,15 +272,16 @@ def tiled_elementwise_add[
     Engine: TensorEngine,
 ](
     output: TileTensor[mut=True, dtype, LayoutT, MutAnyOrigin, Engine=Engine],
-    a: TileTensor[mut=False, dtype, LayoutT, ImmutAnyOrigin, Engine=Engine],
-    b: TileTensor[mut=False, dtype, LayoutT, ImmutAnyOrigin, Engine=Engine],
-    ctx: DeviceContext,
+    a: TileTensor[mut=False, dtype, LayoutT, ImmAnyOrigin, Engine=Engine],
+    b: TileTensor[mut=False, dtype, LayoutT, ImmAnyOrigin, Engine=Engine],
+    ctx: DeviceContext[],
 ) raises where (Engine.element_size == 1):
     @inline(.always)
+    @__allow_legacy_any_origin_fields
     def process_tiles[
         simd_width: Int, alignment: Int = 1
     ](indices: Coord) {var} -&gt; None:
-        var tile_id = Int(indices[0].value())
+        var tile_id = Int(indices[0])
 
         var output_tile = output.tile[tile_size](tile_id)
         var a_tile = a.tile[tile_size](tile_id)
@@ -289,9 +290,7 @@ def tiled_elementwise_add[
         # FILL IN (6 lines at most)
 
     var num_tiles = ceildiv(size, tile_size)
-    elementwise[simd_width=1, target="gpu"](
-        process_tiles, Coord(num_tiles), ctx
-    )
+    elementwise[simd_width=1](process_tiles, Coord(num_tiles), ctx)
 
 
 </code></pre>
@@ -307,7 +306,7 @@ def tiled_elementwise_add[
 <h3 id="2-tile-extraction-pattern"><a class="header" href="#2-tile-extraction-pattern">2. <strong>Tile extraction pattern</strong></a></h3>
 <p>Check out the
 <a href="https://max.modular.com/api/mojo/layout/tile_tensor/TileTensor/#tile">TileTensor <code>.tile</code> documentation</a>.</p>
-<pre><code class="language-mojo">var tile_id = Int(indices[0].value())  # Each thread gets one tile to process
+<pre><code class="language-mojo">var tile_id = Int(indices[0])  # Each thread gets one tile to process
 var output_tile = output.tile[tile_size](tile_id)
 var a_tile = a.tile[tile_size](tile_id)
 var b_tile = b.tile[tile_size](tile_id)
@@ -329,7 +328,7 @@ output_tile.store[simd_width](Coord(i), result)      # Store to position i in ti
 <p>Here <code>simd_width</code> is the inner function’s own parameter, which the launch below
 binds to 1—see the solution for why.</p>
 <h3 id="5-thread-configuration-difference"><a class="header" href="#5-thread-configuration-difference">5. <strong>Thread configuration difference</strong></a></h3>
-<pre><code class="language-mojo">elementwise[simd_width=1, target="gpu"](process_tiles, Coord(num_tiles), ctx)
+<pre><code class="language-mojo">elementwise[simd_width=1](process_tiles, Coord(num_tiles), ctx)
 </code></pre>
 <p>Note the <code>simd_width=1</code> instead of <code>SIMD_WIDTH</code> - each thread processes one
 entire tile sequentially.</p>
@@ -394,15 +393,16 @@ def tiled_elementwise_add[
     Engine: TensorEngine,
 ](
     output: TileTensor[mut=True, dtype, LayoutT, MutAnyOrigin, Engine=Engine],
-    a: TileTensor[mut=False, dtype, LayoutT, ImmutAnyOrigin, Engine=Engine],
-    b: TileTensor[mut=False, dtype, LayoutT, ImmutAnyOrigin, Engine=Engine],
-    ctx: DeviceContext,
+    a: TileTensor[mut=False, dtype, LayoutT, ImmAnyOrigin, Engine=Engine],
+    b: TileTensor[mut=False, dtype, LayoutT, ImmAnyOrigin, Engine=Engine],
+    ctx: DeviceContext[],
 ) raises where (Engine.element_size == 1):
     @inline(.always)
+    @__allow_legacy_any_origin_fields
     def process_tiles[
         simd_width: Int, alignment: Int = 1
     ](indices: Coord) {var} -&gt; None:
-        var tile_id = Int(indices[0].value())
+        var tile_id = Int(indices[0])
 
         var output_tile = output.tile[tile_size](tile_id)
         var a_tile = a.tile[tile_size](tile_id)
@@ -415,9 +415,7 @@ def tiled_elementwise_add[
             output_tile.store[simd_width](Coord(i), ret)
 
     var num_tiles = ceildiv(size, tile_size)
-    elementwise[simd_width=1, target="gpu"](
-        process_tiles, Coord(num_tiles), ctx
-    )
+    elementwise[simd_width=1](process_tiles, Coord(num_tiles), ctx)
 
 
 </code></pre>
@@ -440,7 +438,7 @@ techniques for GPU programming:</p>
 warp-level coalescing (see below)</li>
 </ul>
 <h3 id="2-tile-organization-and-indexing"><a class="header" href="#2-tile-organization-and-indexing">2. <strong>Tile organization and indexing</strong></a></h3>
-<pre><code class="language-mojo">var tile_id = Int(indices[0].value())
+<pre><code class="language-mojo">var tile_id = Int(indices[0])
 var output_tile = output.tile[tile_size](tile_id)
 var a_tile = a.tile[tile_size](tile_id)
 var b_tile = b.tile[tile_size](tile_id)
@@ -488,7 +486,7 @@ Total: 32 scalar operations per thread (comptime for i in range(tile_size))
 </code></pre>
 <p>The width here is 1, not <code>SIMD_WIDTH</code>. The inner <code>process_tiles</code> declares its
 own <code>simd_width</code> parameter, which shadows the enclosing function’s, and
-<code>elementwise[simd_width=1, target="gpu"](process_tiles, Coord(num_tiles), ctx)</code>
+<code>elementwise[simd_width=1](process_tiles, Coord(num_tiles), ctx)</code>
 instantiates it with 1. So <code>load[width=simd_width]</code> loads a single element and the loop
 walks the tile one element at a time. The two vectorized kernels later in this
 puzzle avoid the shadowing by naming their inner parameter
@@ -520,7 +518,7 @@ apart - this pattern buys per-thread sequentiality at the cost of warp-level
 coalescing</li>
 </ul>
 <h3 id="5-thread-configuration-strategy"><a class="header" href="#5-thread-configuration-strategy">5. <strong>Thread configuration strategy</strong></a></h3>
-<pre><code class="language-mojo">elementwise[simd_width=1, target="gpu"](process_tiles, Coord(num_tiles), ctx)
+<pre><code class="language-mojo">elementwise[simd_width=1](process_tiles, Coord(num_tiles), ctx)
 </code></pre>
 <p><strong>Why <code>simd_width=1</code> instead of <code>SIMD_WIDTH</code>?</strong></p>
 <ul>

@@ -257,9 +257,7 @@ and systematic debugging techniques. Make sure you run the setup:</p>
     output: TileTensor[
         mut=True, dtype, VectorLayout, MutAnyOrigin, Engine=Engine
     ],
-    a: TileTensor[
-        mut=False, dtype, VectorLayout, ImmutAnyOrigin, Engine=Engine
-    ],
+    a: TileTensor[mut=False, dtype, VectorLayout, ImmAnyOrigin, Engine=Engine],
 ) where (Engine.element_size == 1):
     var thread_id = thread_idx.x
 

@@ -297,7 +297,7 @@ processing completes before any block reads the final results.</p>
     var my_block_rank = Int(block_rank_in_cluster())
     var block_id = block_idx.x
 
-    var shared_data = stack_allocation[dtype=dtype, address_space=.SHARED](
+    var shared_data = stack_allocation[dtype=dtype, address_space=.shared](
         row_major[tpb]()
     )
 
@@ -345,7 +345,7 @@ to get the cluster rank (0-3)</li>
 <h3 id="shared-memory-coordination"><a class="header" href="#shared-memory-coordination"><strong>Shared memory coordination</strong></a></h3>
 <ul>
 <li>Allocate shared memory using
-<code>stack_allocation[dtype=dtype, address_space=AddressSpace.SHARED](row_major[tpb]())</code>
+<code>stack_allocation[dtype=dtype, address_space=AddressSpace.shared](row_major[tpb]())</code>
 (see <a href="../puzzle_08/puzzle_08.html">shared memory basics from Puzzle 8</a>)</li>
 <li>Process input data scaled by <code>block_id + 1</code> to create distinct scaling per
 block</li>
@@ -430,7 +430,7 @@ Puzzle 34 complete ✅
     var my_block_rank = Int(block_rank_in_cluster())
     var block_id = block_idx.x
 
-    var shared_data = stack_allocation[dtype=dtype, address_space=.SHARED](
+    var shared_data = stack_allocation[dtype=dtype, address_space=.shared](
         row_major[tpb]()
     )
 
@@ -479,7 +479,7 @@ var block_id = block_idx.x                               # Block index for relia
 <p><strong>Shared memory allocation and data processing:</strong></p>
 <ul>
 <li>Each block allocates its own shared memory workspace:
-<code>stack_allocation[dtype=dtype, address_space=AddressSpace.SHARED](row_major[tpb]())</code></li>
+<code>stack_allocation[dtype=dtype, address_space=AddressSpace.shared](row_major[tpb]())</code></li>
 <li><strong>Scaling strategy</strong>: <code>data_scale = Scalar[dtype](block_id + 1)</code> ensures each
 block processes data differently
 <ul>

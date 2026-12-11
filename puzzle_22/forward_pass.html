@@ -423,8 +423,8 @@ def matmul_idiomatic_tiled[
     dtype: DType = .float32,
 ](
     output: TileTensor[mut=True, dtype, OutLayout, MutAnyOrigin, Engine=Engine],
-    a: TileTensor[mut=True, dtype, ALayout, MutAnyOrigin, Engine=Engine],
-    b: TileTensor[mut=True, dtype, BLayout, MutAnyOrigin, Engine=Engine],
+    a: TileTensor[mut=False, dtype, ALayout, ImmAnyOrigin, Engine=Engine],
+    b: TileTensor[mut=False, dtype, BLayout, ImmAnyOrigin, Engine=Engine],
 ) where (Engine.element_size == 1):
     """Idiomatic tiled matrix multiplication from p19."""
     var local_row = thread_idx.y
@@ -439,10 +439,10 @@ def matmul_idiomatic_tiled[
     comptime shared_layout = row_major[
         MATMUL_BLOCK_DIM_XY, MATMUL_BLOCK_DIM_XY
     ]()
-    var a_shared = stack_allocation[dtype=dtype, address_space=.SHARED](
+    var a_shared = stack_allocation[dtype=dtype, address_space=.shared](
         shared_layout
     )
-    var b_shared = stack_allocation[dtype=dtype, address_space=.SHARED](
+    var b_shared = stack_allocation[dtype=dtype, address_space=.shared](
         shared_layout
     )
     var acc: output.ElementType = 0
@@ -504,7 +504,7 @@ memory tiling:</p>
     dtype: DType = .float32,
 ](
     output: TileTensor[mut=True, dtype, OutLayout, MutAnyOrigin, Engine=Engine],
-    inp: TileTensor[mut=True, dtype, InLayout, MutAnyOrigin, Engine=Engine],
+    inp: TileTensor[mut=False, dtype, InLayout, ImmAnyOrigin, Engine=Engine],
 ) where (Engine.element_size == 1):
     """Transpose matrix using shared memory tiling for coalesced access.
     We will learn more about coalesced access in the next part.
@@ -514,7 +514,7 @@ memory tiling:</p>
     comptime shared_layout = row_major[
         TRANSPOSE_BLOCK_DIM_XY, TRANSPOSE_BLOCK_DIM_XY
     ]()
-    var shared_tile = stack_allocation[dtype=dtype, address_space=.SHARED](
+    var shared_tile = stack_allocation[dtype=dtype, address_space=.shared](
         shared_layout
     )
 
@@ -557,9 +557,9 @@ memory tiling:</p>
         mut=True, dtype, OutputLayout, MutAnyOrigin, Engine=Engine
     ],
     input: TileTensor[
-        mut=True, dtype, InputLayout, MutAnyOrigin, Engine=Engine
+        mut=False, dtype, InputLayout, ImmAnyOrigin, Engine=Engine
     ],
-    bias: TileTensor[mut=True, dtype, BiasLayout, MutAnyOrigin, Engine=Engine],
+    bias: TileTensor[mut=False, dtype, BiasLayout, ImmAnyOrigin, Engine=Engine],
 ) where (Engine.element_size == 1):
     """Simple bias addition."""
     comptime assert output.flat_rank == 3
@@ -598,13 +598,13 @@ memory tiling:</p>
         mut=True, dtype, OutputLayout, MutAnyOrigin, Engine=Engine
     ],
     input: TileTensor[
-        mut=True, dtype, InputLayout, MutAnyOrigin, Engine=Engine
+        mut=False, dtype, InputLayout, ImmAnyOrigin, Engine=Engine
     ],
     ln_weight: TileTensor[
-        mut=True, dtype, LnParamsLayout, MutAnyOrigin, Engine=Engine
+        mut=False, dtype, LnParamsLayout, ImmAnyOrigin, Engine=Engine
     ],
     ln_bias: TileTensor[
-        mut=True, dtype, LnParamsLayout, MutAnyOrigin, Engine=Engine
+        mut=False, dtype, LnParamsLayout, ImmAnyOrigin, Engine=Engine
     ],
 ) where (Engine.element_size == 1):
     var batch_idx = block_idx.x
@@ -788,13 +788,13 @@ across that spread.</p>
         mut=True, dtype, OutputLayout, MutAnyOrigin, Engine=Engine
     ],
     input: TileTensor[
-        mut=True, dtype, InputLayout, MutAnyOrigin, Engine=Engine
+        mut=False, dtype, InputLayout, ImmAnyOrigin, Engine=Engine
     ],
     ln_weight: TileTensor[
-        mut=True, dtype, LnParamsLayout, MutAnyOrigin, Engine=Engine
+        mut=False, dtype, LnParamsLayout, ImmAnyOrigin, Engine=Engine
     ],
     ln_bias: TileTensor[
-        mut=True, dtype, LnParamsLayout, MutAnyOrigin, Engine=Engine
+        mut=False, dtype, LnParamsLayout, ImmAnyOrigin, Engine=Engine
     ],
 ) where (Engine.element_size == 1):
     var batch_idx = block_idx.x
@@ -995,19 +995,19 @@ kernel:</p>
         mut=True, dtype, OutputLayout, MutAnyOrigin, Engine=Engine
     ],
     input: TileTensor[
-        mut=True, dtype, InputLayout, MutAnyOrigin, Engine=Engine
+        mut=False, dtype, InputLayout, ImmAnyOrigin, Engine=Engine
     ],
     ln_weight: TileTensor[
-        mut=True, dtype, LnParamsLayout, MutAnyOrigin, Engine=Engine
+        mut=False, dtype, LnParamsLayout, ImmAnyOrigin, Engine=Engine
     ],
     ln_bias: TileTensor[
-        mut=True, dtype, LnParamsLayout, MutAnyOrigin, Engine=Engine
+        mut=False, dtype, LnParamsLayout, ImmAnyOrigin, Engine=Engine
     ],
     linear_weight: TileTensor[
-        mut=True, dtype, WeightLayout, MutAnyOrigin, Engine=Engine
+        mut=False, dtype, WeightLayout, ImmAnyOrigin, Engine=Engine
     ],
     linear_bias: TileTensor[
-        mut=True, dtype, BiasLayout, MutAnyOrigin, Engine=Engine
+        mut=False, dtype, BiasLayout, ImmAnyOrigin, Engine=Engine
     ],
 ) where (Engine.element_size == 1):
     """Minimal fused kernel: one thread per sequence position."""
@@ -1180,19 +1180,19 @@ Learning outcomes:
         mut=True, dtype, OutputLayout, MutAnyOrigin, Engine=Engine
     ],
     input: TileTensor[
-        mut=True, dtype, InputLayout, MutAnyOrigin, Engine=Engine
+        mut=False, dtype, InputLayout, ImmAnyOrigin, Engine=Engine
     ],
     ln_weight: TileTensor[
-        mut=True, dtype, LnParamsLayout, MutAnyOrigin, Engine=Engine
+        mut=False, dtype, LnParamsLayout, ImmAnyOrigin, Engine=Engine
     ],
     ln_bias: TileTensor[
-        mut=True, dtype, LnParamsLayout, MutAnyOrigin, Engine=Engine
+        mut=False, dtype, LnParamsLayout, ImmAnyOrigin, Engine=Engine
     ],
     linear_weight: TileTensor[
-        mut=True, dtype, WeightLayout, MutAnyOrigin, Engine=Engine
+        mut=False, dtype, WeightLayout, ImmAnyOrigin, Engine=Engine
     ],
     linear_bias: TileTensor[
-        mut=True, dtype, BiasLayout, MutAnyOrigin, Engine=Engine
+        mut=False, dtype, BiasLayout, ImmAnyOrigin, Engine=Engine
     ],
 ) where (Engine.element_size == 1):
     """Minimal fused kernel: one thread per sequence position."""

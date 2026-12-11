@@ -321,7 +321,7 @@ XOR communication.</p>
         mut=True, dtype, LayoutType, MutAnyOrigin, Engine=Engine
     ],
     input: TileTensor[
-        mut=False, dtype, LayoutType, ImmutAnyOrigin, Engine=Engine
+        mut=False, dtype, LayoutType, ImmAnyOrigin, Engine=Engine
     ],
 ) where (Engine.element_size == 1):
     """
@@ -412,7 +412,7 @@ Puzzle 26 complete ✅
         mut=True, dtype, LayoutType, MutAnyOrigin, Engine=Engine
     ],
     input: TileTensor[
-        mut=False, dtype, LayoutType, ImmutAnyOrigin, Engine=Engine
+        mut=False, dtype, LayoutType, ImmAnyOrigin, Engine=Engine
     ],
 ) where (Engine.element_size == 1):
     """
@@ -526,7 +526,7 @@ maximum. This works for any <code>WARP_SIZE</code> (32, 64, etc.).</p>
         mut=True, dtype, LayoutType, MutAnyOrigin, Engine=Engine
     ],
     input: TileTensor[
-        mut=False, dtype, LayoutType, ImmutAnyOrigin, Engine=Engine
+        mut=False, dtype, LayoutType, ImmAnyOrigin, Engine=Engine
     ],
 ) where (Engine.element_size == 1):
     """
@@ -649,7 +649,7 @@ Puzzle 26 complete ✅
         mut=True, dtype, LayoutType, MutAnyOrigin, Engine=Engine
     ],
     input: TileTensor[
-        mut=False, dtype, LayoutType, ImmutAnyOrigin, Engine=Engine
+        mut=False, dtype, LayoutType, ImmAnyOrigin, Engine=Engine
     ],
 ) where (Engine.element_size == 1):
     """
@@ -770,7 +770,7 @@ reductions.</p>
         mut=True, dtype, Layout2Type, MutAnyOrigin, Engine=Engine
     ],
     input: TileTensor[
-        mut=False, dtype, Layout2Type, ImmutAnyOrigin, Engine=Engine
+        mut=False, dtype, Layout2Type, ImmAnyOrigin, Engine=Engine
     ],
 ) where (Engine.element_size == 1):
     """
@@ -873,7 +873,7 @@ Puzzle 26 complete ✅
         mut=True, dtype, Layout2Type, MutAnyOrigin, Engine=Engine
     ],
     input: TileTensor[
-        mut=False, dtype, Layout2Type, ImmutAnyOrigin, Engine=Engine
+        mut=False, dtype, Layout2Type, ImmAnyOrigin, Engine=Engine
     ],
 ) where (Engine.element_size == 1):
     """

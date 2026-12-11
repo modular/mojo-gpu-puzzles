@@ -371,10 +371,10 @@ block)</p>
     """
 
     # Shared memory buffers for pipeline stages
-    var input_shared = stack_allocation[dtype=dtype, address_space=.SHARED](
+    var input_shared = stack_allocation[dtype=dtype, address_space=.shared](
         row_major[TPB]()
     )
-    var blur_shared = stack_allocation[dtype=dtype, address_space=.SHARED](
+    var blur_shared = stack_allocation[dtype=dtype, address_space=.shared](
         row_major[TPB]()
     )
 
@@ -497,10 +497,10 @@ Puzzle 29 complete ✅
     """
 
     # Shared memory buffers for pipeline stages
-    var input_shared = stack_allocation[dtype=dtype, address_space=.SHARED](
+    var input_shared = stack_allocation[dtype=dtype, address_space=.shared](
         row_major[TPB]()
     )
-    var blur_shared = stack_allocation[dtype=dtype, address_space=.SHARED](
+    var blur_shared = stack_allocation[dtype=dtype, address_space=.shared](
         row_major[TPB]()
     )
 

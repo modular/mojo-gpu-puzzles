@@ -296,7 +296,7 @@ closure capture semantics</li>
 <li>Capture semantics in nested closures</li>
 </ul>
 <p><strong>Key pattern:</strong></p>
-<pre><code class="language-mojo">elementwise[simd_width=SIMD_WIDTH, target="gpu"](add_function, Coord(total_size), ctx)
+<pre><code class="language-mojo">elementwise[simd_width=SIMD_WIDTH](add_function, Coord(total_size), ctx)
 </code></pre>
 <h3 id="2-tiled-processing"><a class="header" href="#2-tiled-processing"><strong>2. Tiled processing</strong></a></h3>
 <p><strong>→ <a href="./tile.html">Tile - Memory-Efficient Tiled Processing</a></strong></p>

@@ -421,22 +421,22 @@ reinitialized inside the loop</li>
     """
 
     # Double-buffering: Two shared memory buffers
-    var buffer_A = stack_allocation[dtype=dtype, address_space=.SHARED](
+    var buffer_A = stack_allocation[dtype=dtype, address_space=.shared](
         row_major[TPB]()
     )
-    var buffer_B = stack_allocation[dtype=dtype, address_space=.SHARED](
+    var buffer_B = stack_allocation[dtype=dtype, address_space=.shared](
         row_major[TPB]()
     )
 
     # Memory barriers for coordinating buffer swaps
     var init_barrier = stack_allocation[
-        dtype=DType.uint64, address_space=.SHARED
+        dtype=DType.uint64, address_space=.shared
     ](row_major[1]())
     var iter_barrier = stack_allocation[
-        dtype=DType.uint64, address_space=.SHARED
+        dtype=DType.uint64, address_space=.shared
     ](row_major[1]())
     var final_barrier = stack_allocation[
-        dtype=DType.uint64, address_space=.SHARED
+        dtype=DType.uint64, address_space=.shared
     ](row_major[1]())
 
     var size = Int(size_dev)
@@ -445,9 +445,9 @@ reinitialized inside the loop</li>
 
     # Initialize barriers (only thread 0)
     if local_i == 0:
-        mbarrier_init(init_barrier.ptr, TPB)
-        mbarrier_init(iter_barrier.ptr, TPB)
-        mbarrier_init(final_barrier.ptr, TPB)
+        mbarrier_init(init_barrier.unsafe_ptr(), TPB)
+        mbarrier_init(iter_barrier.unsafe_ptr(), TPB)
+        mbarrier_init(final_barrier.unsafe_ptr(), TPB)
 
     # Per NVIDIA's async-barrier docs, mbarrier objects must be visible to all
     # threads before any thread calls mbarrier_arrive on them.
@@ -459,8 +459,8 @@ reinitialized inside the loop</li>
 
     # Wait for buffer_A initialization. mbarrier_test_wait is a non-blocking
     # poll, so spin until it reports completion.
-    var init_token = mbarrier_arrive(init_barrier.ptr)
-    while not mbarrier_test_wait(init_barrier.ptr, init_token):
+    var init_token = mbarrier_arrive(init_barrier.unsafe_ptr())
+    while not mbarrier_test_wait(init_barrier.unsafe_ptr(), init_token):
         pass
 
     # Iterative stencil processing with double-buffering
@@ -481,8 +481,8 @@ reinitialized inside the loop</li>
         # non-blocking, so poll until every thread has arrived. The barrier
         # advances to its next phase on its own, so it is not re-initialized,
         # and each thread waits on the token its own arrive returned.
-        var iter_token = mbarrier_arrive(iter_barrier.ptr)
-        while not mbarrier_test_wait(iter_barrier.ptr, iter_token):
+        var iter_token = mbarrier_arrive(iter_barrier.unsafe_ptr())
+        while not mbarrier_test_wait(iter_barrier.unsafe_ptr(), iter_token):
             pass
 
     # Write final results from active buffer
@@ -495,8 +495,8 @@ reinitialized inside the loop</li>
             output[global_i] = buffer_B[local_i]
 
     # Final barrier — poll until every thread has arrived.
-    var final_token = mbarrier_arrive(final_barrier.ptr)
-    while not mbarrier_test_wait(final_barrier.ptr, final_token):
+    var final_token = mbarrier_arrive(final_barrier.unsafe_ptr())
+    while not mbarrier_test_wait(final_barrier.unsafe_ptr(), final_token):
         pass
 
 
@@ -610,22 +610,22 @@ Puzzle 29 complete ✅
     """
 
     # Double-buffering: Two shared memory buffers
-    var buffer_A = stack_allocation[dtype=dtype, address_space=.SHARED](
+    var buffer_A = stack_allocation[dtype=dtype, address_space=.shared](
         row_major[TPB]()
     )
-    var buffer_B = stack_allocation[dtype=dtype, address_space=.SHARED](
+    var buffer_B = stack_allocation[dtype=dtype, address_space=.shared](
         row_major[TPB]()
     )
 
     # Memory barriers for coordinating buffer swaps
     var init_barrier = stack_allocation[
-        dtype=DType.uint64, address_space=.SHARED
+        dtype=DType.uint64, address_space=.shared
     ](row_major[1]())
     var iter_barrier = stack_allocation[
-        dtype=DType.uint64, address_space=.SHARED
+        dtype=DType.uint64, address_space=.shared
     ](row_major[1]())
     var final_barrier = stack_allocation[
-        dtype=DType.uint64, address_space=.SHARED
+        dtype=DType.uint64, address_space=.shared
     ](row_major[1]())
 
     var size = Int(size_dev)
@@ -634,9 +634,9 @@ Puzzle 29 complete ✅
 
     # Initialize barriers (only thread 0)
     if local_i == 0:
-        mbarrier_init(init_barrier.ptr, TPB)
-        mbarrier_init(iter_barrier.ptr, TPB)
-        mbarrier_init(final_barrier.ptr, TPB)
+        mbarrier_init(init_barrier.unsafe_ptr(), TPB)
+        mbarrier_init(iter_barrier.unsafe_ptr(), TPB)
+        mbarrier_init(final_barrier.unsafe_ptr(), TPB)
 
     # Per NVIDIA's async-barrier docs, mbarrier objects must be visible to all
     # threads before any thread calls mbarrier_arrive on them.
@@ -650,8 +650,8 @@ Puzzle 29 complete ✅
 
     # Wait for buffer_A initialization. mbarrier_test_wait is a non-blocking
     # poll, so spin until it reports completion.
-    var init_token = mbarrier_arrive(init_barrier.ptr)
-    while not mbarrier_test_wait(init_barrier.ptr, init_token):
+    var init_token = mbarrier_arrive(init_barrier.unsafe_ptr())
+    while not mbarrier_test_wait(init_barrier.unsafe_ptr(), init_token):
         pass
 
     # Iterative stencil processing with double-buffering
@@ -700,8 +700,8 @@ Puzzle 29 complete ✅
         # non-blocking, so poll until every thread has arrived. The barrier
         # advances to its next phase on its own, so it is not re-initialized,
         # and each thread waits on the token its own arrive returned.
-        var iter_token = mbarrier_arrive(iter_barrier.ptr)
-        while not mbarrier_test_wait(iter_barrier.ptr, iter_token):
+        var iter_token = mbarrier_arrive(iter_barrier.unsafe_ptr())
+        while not mbarrier_test_wait(iter_barrier.unsafe_ptr(), iter_token):
             pass
 
     # Write final results from active buffer
@@ -714,8 +714,8 @@ Puzzle 29 complete ✅
             output[global_i] = buffer_B[local_i]
 
     # Final barrier — poll until every thread has arrived.
-    var final_token = mbarrier_arrive(final_barrier.ptr)
-    while not mbarrier_test_wait(final_barrier.ptr, final_token):
+    var final_token = mbarrier_arrive(final_barrier.unsafe_ptr())
+    while not mbarrier_test_wait(final_barrier.unsafe_ptr(), final_token):
         pass
 
 

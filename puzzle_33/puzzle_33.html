@@ -439,10 +439,10 @@ Puzzle 16 into a Tensor Core implementation. Let’s break this down step by ste
 
     # Get the tile of the output matrix that this thread block is responsible for
     var out_tile = output.tile[TILE_SIZE, TILE_SIZE](block_idx.y, block_idx.x)
-    var a_shared = stack_allocation[dtype, .SHARED](
+    var a_shared = stack_allocation[dtype, .shared](
         row_major[TILE_SIZE, TILE_SIZE]()
     )
-    var b_shared = stack_allocation[dtype, .SHARED](
+    var b_shared = stack_allocation[dtype, .shared](
         row_major[TILE_SIZE, TILE_SIZE]()
     )
 
@@ -567,14 +567,14 @@ compute</li>
     var C_block_tile = C.tile[BM, BN](block_idx.y, block_idx.x)
     var C_warp_tile = C_block_tile.tile[WM, WN](warp_y, warp_x)
 
-    var mma_op = TensorCore[dtype, dtype, Index(MMA_M, MMA_N, MMA_K)]()
+    var mma_op = TensorCore[dtype, dtype, coord[MMA_M, MMA_N, MMA_K]]()
 
     # Shared SRAM tiles (no padding to stay under shared memory limit)
-    var A_sram_tile = stack_allocation[dtype, .SHARED](row_major[BM, BK]())
-    var B_sram_tile = stack_allocation[dtype, .SHARED](row_major[BK, BN]())
+    var A_sram_tile = stack_allocation[dtype, .shared](row_major[BM, BK]())
+    var B_sram_tile = stack_allocation[dtype, .shared](row_major[BK, BN]())
 
     # One per-warp accumulator tile of shape [WM, WN]
-    var C_warp_accum = stack_allocation[dtype, .LOCAL](row_major[WM, WN]())
+    var C_warp_accum = stack_allocation[dtype, .local](row_major[WM, WN]())
 
     # Zero initialize accumulator (only for active warps)
     if warp_is_active:
@@ -750,14 +750,14 @@ Puzzle 33 complete ✅
     var C_block_tile = C.tile[BM, BN](block_idx.y, block_idx.x)
     var C_warp_tile = C_block_tile.tile[WM, WN](warp_y, warp_x)
 
-    var mma_op = TensorCore[dtype, dtype, Index(MMA_M, MMA_N, MMA_K)]()
+    var mma_op = TensorCore[dtype, dtype, coord[MMA_M, MMA_N, MMA_K]]()
 
     # Shared SRAM tiles (no padding to stay under shared memory limit)
-    var A_sram_tile = stack_allocation[dtype, .SHARED](row_major[BM, BK]())
-    var B_sram_tile = stack_allocation[dtype, .SHARED](row_major[BK, BN]())
+    var A_sram_tile = stack_allocation[dtype, .shared](row_major[BM, BK]())
+    var B_sram_tile = stack_allocation[dtype, .shared](row_major[BK, BN]())
 
     # One per-warp accumulator tile of shape [WM, WN]
-    var C_warp_accum = stack_allocation[dtype, .LOCAL](row_major[WM, WN]())
+    var C_warp_accum = stack_allocation[dtype, .local](row_major[WM, WN]())
 
     # Zero initialize accumulator (only for active warps)
     if warp_is_active:

@@ -399,7 +399,7 @@ orchestration that calls it.</p>
     dtype: DType = .float32,
 ](
     output: TileTensor[mut=True, dtype, OutLayout, MutAnyOrigin, Engine=Engine],
-    inp: TileTensor[mut=True, dtype, InLayout, MutAnyOrigin, Engine=Engine],
+    inp: TileTensor[mut=False, dtype, InLayout, ImmAnyOrigin, Engine=Engine],
 ) where (Engine.element_size == 1):
     # FILL ME IN (roughly 18 lines)
     ...
@@ -414,7 +414,7 @@ orchestration that calls it.</p>
 <ol>
 <li>
 <p><strong>Shared Memory Setup</strong>: Use
-<code>stack_allocation[dtype=dtype, address_space=AddressSpace.SHARED](row_major[TRANSPOSE_BLOCK_DIM_XY, TRANSPOSE_BLOCK_DIM_XY]())</code>
+<code>stack_allocation[dtype=dtype, address_space=AddressSpace.shared](row_major[TRANSPOSE_BLOCK_DIM_XY, TRANSPOSE_BLOCK_DIM_XY]())</code>
 to create a square <code>TRANSPOSE_BLOCK_DIM_XY</code> × <code>TRANSPOSE_BLOCK_DIM_XY</code> shared
 memory tile for efficient data exchange between threads</p>
 </li>
@@ -532,6 +532,7 @@ in the right order.</p>
             # Step 3: Compute attention scores using matmul: Q @ K^T = (1, d) @ (d, seq_len) -&gt; (1, seq_len)
             # This computes Q · K^T[i] = Q · K[i] for each column i of K^T (which is row i of K)
             # Reuse scores_weights_buf as (1, seq_len) for scores
+            # The kernel's inputs are read-only: pass mutable views such as k_t as k_t.as_imm()
             # FILL ME IN 2 lines
 
             # Step 4: Reshape scores from (1, seq_len) to (seq_len,) for softmax
@@ -545,10 +546,18 @@ in the right order.</p>
 
             # Step 7: Compute final result using matmul: weights @ V = (1, seq_len) @ (seq_len, d) -&gt; (1, d)
             # Reuse out_tensor reshaped as (1, d) for result
+            # As in step 3, pass mutable views such as weights_2d with .as_imm()
             # FILL ME IN 2 lines
 
 </code></pre>
 <p><a href="https://github.com/modular/mojo-gpu-puzzles/blob/main/problems/p19/op/attention.mojo" class="filename">View full file: problems/p19/op/attention.mojo</a></p>
+<blockquote>
+<p><strong>Read-only kernel inputs:</strong> The kernels take their input tensors as
+read-only (<code>mut=False</code>) views, as in Puzzle 17. Tensors built from a buffer,
+such as <code>k_t</code>, and their reshapes, such as <code>weights_2d</code>, are mutable, so pass
+them as <code>k_t.as_imm()</code> when they feed a kernel input. Output arguments stay
+mutable.</p>
+</blockquote>
 <h3 id="test-the-kernels"><a class="header" href="#test-the-kernels">Test the kernels</a></h3>
 <div class="code-tabs" data-tab-group="package-manager">
   <div class="tab-buttons">
@@ -706,7 +715,7 @@ from previous puzzles.</p>
     dtype: DType = .float32,
 ](
     output: TileTensor[mut=True, dtype, OutLayout, MutAnyOrigin, Engine=Engine],
-    inp: TileTensor[mut=True, dtype, InLayout, MutAnyOrigin, Engine=Engine],
+    inp: TileTensor[mut=False, dtype, InLayout, ImmAnyOrigin, Engine=Engine],
 ) where (Engine.element_size == 1):
     """Transpose matrix using shared memory tiling for coalesced access."""
     comptime assert output.flat_rank == 2
@@ -714,7 +723,7 @@ from previous puzzles.</p>
     comptime shared_layout = row_major[
         TRANSPOSE_BLOCK_DIM_XY, TRANSPOSE_BLOCK_DIM_XY
     ]()
-    var shared_tile = stack_allocation[dtype=dtype, address_space=.SHARED](
+    var shared_tile = stack_allocation[dtype=dtype, address_space=.shared](
         shared_layout
     )
 
@@ -778,6 +787,7 @@ and writes remain coalesced while achieving the transpose operation.</p>
             # Step 3: Compute attention scores using matmul: Q @ K^T = (1, d) @ (d, seq_len) -&gt; (1, seq_len)
             # This computes Q · K^T[i] = Q · K[i] for each column i of K^T (which is row i of K)
             # Reuse scores_weights_buf as (1, seq_len) for scores
+            # The kernel's inputs are read-only: pass mutable views such as k_t as k_t.as_imm()
             var scores_2d = TileTensor(scores_weights_buf, layout_scores_2d)
             comptime kernel2 = matmul_idiomatic_tiled[
                 1,
@@ -793,7 +803,7 @@ and writes remain coalesced while achieving the transpose operation.</p>
             ctx.enqueue_function[kernel2](
                 scores_2d,
                 q_2d,
-                k_t,
+                k_t.as_imm(),
                 grid_dim=scores_blocks_per_grid,
                 block_dim=matmul_threads_per_block,
             )
@@ -811,7 +821,7 @@ and writes remain coalesced while achieving the transpose operation.</p>
                     mut=False,
                     dtype,
                     ScoresLayout,
-                    ImmutAnyOrigin,
+                    ImmAnyOrigin,
                     Engine=weights_in_tt.Engine,
                 ]
             ](weights_in_tt)
@@ -829,6 +839,7 @@ and writes remain coalesced while achieving the transpose operation.</p>
 
             # Step 7: Compute final result using matmul: weights @ V = (1, seq_len) @ (seq_len, d) -&gt; (1, d)
             # Reuse out_tensor reshaped as (1, d) for result
+            # As in step 3, pass mutable views such as weights_2d with .as_imm()
             var result_2d = output_tensor.reshape(layout_result_2d)
             comptime kernel4 = matmul_idiomatic_tiled[
                 1,
@@ -843,7 +854,7 @@ and writes remain coalesced while achieving the transpose operation.</p>
 
             ctx.enqueue_function[kernel4](
                 result_2d,
-                weights_2d,
+                weights_2d.as_imm(),
                 v_tensor,
                 grid_dim=result_blocks_per_grid,
                 block_dim=matmul_threads_per_block,
