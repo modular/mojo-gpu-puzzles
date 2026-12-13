@@ -25,19 +25,19 @@ comptime SIZE = 8
 
 
 def write_in_bounds(output: Pointer[Scalar[dtype], MutAnyOrigin]):
-    output[unsafe_offset=Int(thread_idx.x)] = 1.0
+    output.unsafe_offset(Int(thread_idx.x))[] = 1.0
 
 
 def write_one_past_the_end(output: Pointer[Scalar[dtype], MutAnyOrigin]):
-    output[unsafe_offset=Int(thread_idx.x)] = 1.0
+    output.unsafe_offset(Int(thread_idx.x))[] = 1.0
     if thread_idx.x == 0:
-        output[unsafe_offset=SIZE] = 1.0
+        output.unsafe_offset(SIZE)[] = 1.0
 
 
 def write_one_before_the_start(output: Pointer[Scalar[dtype], MutAnyOrigin]):
-    output[unsafe_offset=Int(thread_idx.x)] = 1.0
+    output.unsafe_offset(Int(thread_idx.x))[] = 1.0
     if thread_idx.x == 0:
-        output[unsafe_offset=-1] = 1.0
+        output.unsafe_offset(-1)[] = 1.0
 
 
 def test_correct_kernel_leaves_margins_intact() raises:

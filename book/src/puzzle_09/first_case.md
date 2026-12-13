@@ -129,7 +129,7 @@ doesn't look like `output`.
 
 ```text
 (cuda-gdb) next
-39          output[unsafe_offset=i] = a[unsafe_offset=i] + 10.0
+39          output.unsafe_offset(i)[] = a.unsafe_offset(i)[] + 10.0
 (cuda-gdb) print i
 $1 = {0}
 (cuda-gdb) print output
@@ -194,7 +194,7 @@ var input_buf = ctx.enqueue_create_buffer[dtype](0)
    GPU address.
 3. The kernel still receives something for `a`, but it isn't a GPU address. In
    this release it's a leftover CPU-side value like `0x7ffff68575f0`.
-4. When the kernel evaluates `a[unsafe_offset=i]`, the GPU faults. Which CUDA
+4. When the kernel evaluates `a.unsafe_offset(i)[]`, the GPU faults. Which CUDA
    error you see at the top depends on the bad address, which is why it can
    differ between Mojo versions.
 

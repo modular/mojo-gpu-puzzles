@@ -30,7 +30,7 @@ def add(
     b: Pointer[Scalar[dtype], MutAnyOrigin],
 ):
     var i = thread_idx.x
-    output[unsafe_offset=i] = a[unsafe_offset=i] + b[unsafe_offset=i]
+    output.unsafe_offset(i)[] = a.unsafe_offset(i)[] + b.unsafe_offset(i)[]
 
 
 # ANCHOR_END: add_solution

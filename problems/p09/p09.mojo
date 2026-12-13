@@ -36,7 +36,7 @@ def add_10(
     a: Pointer[Scalar[dtype], MutAnyOrigin],
 ):
     var i = thread_idx.x
-    output[unsafe_offset=i] = a[unsafe_offset=i] + 10.0
+    output.unsafe_offset(i)[] = a.unsafe_offset(i)[] + 10.0
 
 
 # ANCHOR_END: first_crash

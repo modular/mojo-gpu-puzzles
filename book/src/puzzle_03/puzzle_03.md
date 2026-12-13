@@ -63,7 +63,7 @@ Thread 7 (i=7):  if 7 < size:  ❌ Skip (out of bounds)
 
 1. Store `thread_idx.x` in `i`
 2. Add guard: `if i < size`
-3. Inside guard: `output[unsafe_offset=i] = a[unsafe_offset=i] + 10.0`
+3. Inside guard: `output.unsafe_offset(i)[] = a.unsafe_offset(i)[] + 10.0`
 
 </div>
 </details>

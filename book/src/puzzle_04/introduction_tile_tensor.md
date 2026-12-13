@@ -14,14 +14,14 @@ Let's look at the challenges we've faced so far:
 
 ```mojo
 # Puzzle 1: Simple indexing
-output[unsafe_offset=i] = a[unsafe_offset=i] + 10.0
+output.unsafe_offset(i)[] = a.unsafe_offset(i)[] + 10.0
 
 # Puzzle 2: Multiple array management
-output[unsafe_offset=i] = a[unsafe_offset=i] + b[unsafe_offset=i]
+output.unsafe_offset(i)[] = a.unsafe_offset(i)[] + b.unsafe_offset(i)[]
 
 # Puzzle 3: Bounds checking
 if i < size:
-    output[unsafe_offset=i] = a[unsafe_offset=i] + 10.0
+    output.unsafe_offset(i)[] = a.unsafe_offset(i)[] + 10.0
 ```
 
 As dimensions grow, code becomes more complex:
@@ -30,7 +30,7 @@ As dimensions grow, code becomes more complex:
 # Traditional 2D indexing for row-major 2D matrix
 var idx = row * WIDTH + col
 if row < height and col < width:
-    output[unsafe_offset=idx] = a[unsafe_offset=idx] + 10.0
+    output.unsafe_offset(idx)[] = a.unsafe_offset(idx)[] + 10.0
 ```
 
 ## The solution: A peek at TileTensor
