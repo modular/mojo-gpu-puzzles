@@ -186,7 +186,7 @@ def transpose_kernel[
     output: TileTensor[mut=True, dtype, OutLayout, MutAnyOrigin, Engine=Engine],
     inp: TileTensor[mut=False, dtype, InLayout, ImmAnyOrigin, Engine=Engine],
 ) where (Engine.element_size == 1):
-    """Transpose matrix using shared memory tiling for coalesced access.
+    """Transposes matrix using shared memory tiling for coalesced access.
     We will learn more about coalesced access in the next part.
     """
     comptime assert output.flat_rank == 2
