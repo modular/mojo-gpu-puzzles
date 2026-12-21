@@ -13,7 +13,7 @@
 from max.gpu import thread_idx, block_dim, block_idx
 from max.gpu.sync import barrier
 from max.gpu.host import DeviceContext
-from max.gpu.host.compile import get_gpu_target
+from max.gpu.host.compile import default_accelerator
 from layout import TileTensor, TensorEngine
 from layout.layout import row_major, TensorLayout
 from layout.tile_tensor import stack_allocation
@@ -34,7 +34,7 @@ comptime rank = 1
 comptime layout = row_major[SIZE]()
 comptime LayoutType = type_of(layout)
 comptime dtype = DType.float32
-comptime SIMD_WIDTH = simd_width_of[dtype, target=get_gpu_target()]()
+comptime SIMD_WIDTH = simd_width_of[dtype, target=default_accelerator()]()
 
 
 # ANCHOR: elementwise_add_solution

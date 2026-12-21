@@ -12,7 +12,7 @@
 # ===----------------------------------------------------------------------=== #
 from max.gpu import thread_idx, block_dim, block_idx
 from max.gpu.host import DeviceContext
-from max.gpu.host.compile import get_gpu_target
+from max.gpu.host.compile import default_accelerator
 from layout import Coord, TileTensor, TensorEngine
 from layout.layout import row_major
 from std.sys import argv, align_of, simd_width_of
@@ -31,7 +31,7 @@ comptime dtype = DType.float32
 # On NVIDIA, simd_width_of[float32] == 4, i.e. a 16-byte / 128-bit vector. That
 # is exactly the width that lowers to a single `ld.global.nc.v4.f32` *when the
 # compiler knows the access is 16-byte aligned*.
-comptime SIMD_WIDTH = simd_width_of[dtype, target=get_gpu_target()]()
+comptime SIMD_WIDTH = simd_width_of[dtype, target=default_accelerator()]()
 comptime layout = row_major[SIZE]()
 comptime LayoutType = type_of(layout)
 
