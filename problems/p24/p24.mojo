@@ -150,7 +150,7 @@ def functional_warp_dot_product[
 def expected_output[
     dtype: DType, n_warps: Int
 ](
-    expected: HostBuffer[dtype],
+    mut expected: HostBuffer[dtype],
     a: DeviceBuffer[dtype],
     b: DeviceBuffer[dtype],
 ) raises:
