@@ -209,11 +209,11 @@ Let's break down how this works in the larger context:
    ```mojo
    comptime assert conforms_to(type_of(output), TileTensorable)
    var output_tensor = TileTensor(
-       ptr=output.to_tile_tensor[dtype]().ptr,
+       ptr=output.to_tile_tensor[dtype]().unsafe_ptr(),
        layout=row_major[input_size](),
    ).as_unsafe_any_origin()
    var input_tensor = TileTensor(
-       ptr=input.to_tile_tensor[dtype]().as_imm().ptr,
+       ptr=input.to_tile_tensor[dtype]().as_imm().unsafe_ptr(),
        layout=row_major[input_size](),
    ).as_unsafe_any_origin()
    ```

@@ -473,11 +473,11 @@ var stencil_input = buffer_B[10]  # Undefined behavior!
 buffer_B[local_i] = stencil_result
 
 # Signal write completion; the token names this phase of the barrier
-var token = mbarrier_arrive(iter_barrier.ptr)
+var token = mbarrier_arrive(iter_barrier.unsafe_ptr())
 
 # Poll until ALL threads have completed writes. mbarrier_test_wait is
 # non-blocking, so a single call is NOT a wait — it must run in a loop.
-while not mbarrier_test_wait(iter_barrier.ptr, token):
+while not mbarrier_test_wait(iter_barrier.unsafe_ptr(), token):
     pass
 
 # Now safe to read - all writes guaranteed complete
